@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="booting">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulse</title>
+<meta name="description" content="Pulse — the AI study companion for UNEB, Cambridge and IB.">
+<meta name="theme-color" content="#0a100d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161511'/%3E%3Cpath d='M4 18h6l3-10 5 20 4-12 2 4h5' fill='none' stroke='%2335D99C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* ================= Tokens ================= */
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --w:720px;            /* content / composer width */
+  --rail-w:52px;        /* collapsed sidebar */
+  --rail-open:280px;    /* expanded sidebar */
+  --top-h:56px;
+  --radius:14px;
+}
+[data-theme="dark"]{ /* black + dark green, same palette as the landing and auth pages */
+  --bg:#0a100d; --rail:#060908;
+  --surface:#122019; --surface-2:#172a20; --surface-3:#1d3528;
+  --text:#eef5f1; --text-2:#cbd8d1; --muted:#8da197;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --accent:#35d99c; --accent-ink:#062018; --accent-soft:rgba(53,217,156,.14);
+  --danger:#f0605f; --user-bubble:#142319;
+  --shadow:0 12px 36px rgba(0,0,0,.6); --tip:#000;
+  color-scheme:dark;
+}
+[data-theme="light"]{ /* optional light mode: the same greens on mint-white */
+  --bg:#f6faf8; --rail:#eaf2ee;
+  --surface:#e6efea; --surface-2:#dbe8e1; --surface-3:#cedfd6;
+  --text:#0b1511; --text-2:#2f3f38; --muted:#6c7f76;
+  --line:rgba(6,32,24,.09); --line-2:rgba(6,32,24,.18);
+  --accent:#0f8f66; --accent-ink:#ffffff; --accent-soft:rgba(15,143,102,.12);
+  --danger:#d93838; --user-bubble:#e6efea;
+  --shadow:0 12px 36px rgba(0,0,0,.14); --tip:#111;
+  color-scheme:light;
+}
+
+/* ================= Base ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:15px/1.5 var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+textarea,input,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+svg.icon{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ================= App shell ================= */
+.app{display:flex;height:100%;width:100%}
+
+/* ---- Sidebar (rail) ---- */
+.rail{width:var(--rail-w);flex:none;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:8px;position:relative;z-index:30;transition:width .22s cubic-bezier(.2,.7,.2,1)}
+.app.expanded .rail{width:var(--rail-open);overflow:hidden}
+.rail-top{display:flex;align-items:center;justify-content:space-between;height:36px}
+.logo{display:flex;align-items:center;gap:10px;height:36px;padding:0 4px;border-radius:10px;color:var(--text);font-weight:600;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.logo:hover{background:var(--surface)}
+.logo svg{width:28px;height:28px;flex:none}
+.logo .word{display:none}
+.app.expanded .logo .word{display:inline}
+.app:not(.expanded) .rail-toggle{display:none}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.nav-item{display:flex;align-items:center;gap:12px;height:36px;padding:0 8px;border-radius:10px;color:var(--text-2);white-space:nowrap;width:100%;text-align:left}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item .label{display:none;font-size:14px}
+.app.expanded .nav-item .label{display:inline}
+.app.expanded .nav-item.expand-only{display:none}
+.chats{display:none;flex:1;min-height:0;overflow-y:auto;margin-top:16px;padding-right:2px;scrollbar-width:thin}
+.app.expanded .chats{display:block}
+.chats h6{font-size:12px;font-weight:600;color:var(--muted);padding:10px 10px 4px;white-space:nowrap}
+.chat-item{display:flex;align-items:center;gap:6px;height:36px;padding:0 6px 0 10px;border-radius:10px;color:var(--text-2);font-size:14px;cursor:pointer;white-space:nowrap;width:100%;text-align:left}
+.chat-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chat-item:hover{background:var(--surface);color:var(--text)}
+.chat-item.active{background:var(--surface-2);color:var(--text)}
+.chat-item .del{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--muted);opacity:0;flex:none}
+.chat-item .del svg{width:15px;height:15px}
+.chat-item:hover .del,.chat-item.active .del{opacity:1}
+.chat-item .del:hover{background:var(--surface-3);color:var(--danger)}
+.chats .empty{font-size:13px;color:var(--muted);padding:8px 10px;white-space:normal}
+.rail-bottom{margin-top:auto;position:relative}
+.user-btn{display:flex;align-items:center;gap:10px;height:40px;padding:0 4px;border-radius:10px;width:100%;white-space:nowrap}
+.user-btn:hover{background:var(--surface)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.02em;flex:none}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+html.booting .app{visibility:hidden}
+#splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:200}
+#splash .mark{width:44px;height:44px;border-radius:12px;background:#062018;display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
+#splash .mark svg{width:30px;height:30px;stroke:#35D99C;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.94)}}
+.avatar svg{width:16px;height:16px;stroke:var(--accent-ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.user-btn .label{display:none;font-size:14px;color:var(--text-2);text-align:left;line-height:1.2}
+.user-btn .label small{display:block;font-size:12px;color:var(--muted)}
+.app.expanded .user-btn .label{display:block}
+/* tooltips (collapsed rail only) */
+.app:not(.expanded) .rail [data-tip]{position:relative}
+.app:not(.expanded) .rail [data-tip]:hover::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--tip);color:#fff;font-size:12px;font-weight:500;padding:5px 9px;border-radius:7px;white-space:nowrap;z-index:60;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:25;display:none}
+/* ---- Side tab: tap to open / close the sidebar (mouse users can also drag the edge to resize) ---- */
+.resizer{width:0;flex:none;position:relative;z-index:35}
+.resizer::before{content:"";position:absolute;top:0;bottom:0;left:-5px;width:10px;cursor:col-resize}
+.resizer::after{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--accent);opacity:0;transition:opacity .15s;pointer-events:none}
+.resizer.active::after{opacity:1}
+.side-tab{position:absolute;top:50%;left:-1px;transform:translateY(-50%);width:22px;height:60px;border-radius:0 11px 11px 0;background:var(--surface-2);border:1px solid var(--line-2);border-left:0;display:grid;place-items:center;color:var(--muted);cursor:pointer;box-shadow:3px 0 12px rgba(0,0,0,.18);transition:background .15s,color .15s,width .15s}
+.side-tab:hover{background:var(--surface-3);color:var(--text);width:26px}
+.side-tab svg{width:15px;height:15px;stroke-width:2.4;transition:transform .22s}
+.app.expanded .side-tab svg{transform:rotate(180deg)}
+.app.dragging{cursor:col-resize;user-select:none}
+.app.dragging .rail{transition:none}
+.app.dragging .main{pointer-events:none}
+.app.swiping .rail,.app.swiping .backdrop{transition:none}
+
+/* ---- Main ---- */
+.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;position:relative;padding-top:var(--top-h);padding-bottom:10vh}
+.main.has-thread{justify-content:flex-start;padding-bottom:0}
+
+/* top bar */
+.topbar{position:absolute;top:0;left:0;right:0;height:var(--top-h);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px;z-index:10}
+.topbar .left,.topbar .right{display:flex;align-items:center;gap:4px}
+.topbar .right{justify-content:flex-end}
+.ibtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--text-2);flex:none;transition:background .15s,color .15s}
+.ibtn:hover{background:var(--surface-2);color:var(--text)}
+.menu-btn{display:none}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.tab{height:30px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.tab svg{width:14px;height:14px}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--surface-2);color:var(--text)}
+.link-btn{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap}
+.link-btn:hover{background:var(--accent-soft)}
+.link-btn svg{width:17px;height:17px}
+
+/* greeting + chips (home only) */
+.greeting{text-align:center;font-size:clamp(22px,2.3vw,28px);font-weight:400;letter-spacing:-.012em;margin:0 16px 24px;line-height:1.3;animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.chips{width:min(var(--w),100%);margin:26px auto 0;padding:0 16px;display:flex;flex-direction:column;gap:2px;animation:rise .5s .05s cubic-bezier(.2,.7,.2,1) both}
+.chip{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius);color:var(--text-2);text-align:left;font-size:15px;width:100%;transition:background .15s,color .15s}
+.chip svg.icon{width:18px;height:18px;color:var(--muted)}
+.chip:hover{background:var(--surface-2);color:var(--text)}
+.chip .x{margin-left:auto;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--muted);opacity:0;transition:opacity .15s}
+.chip .x svg{width:15px;height:15px}
+.chip:hover .x{opacity:1}
+.chip .x:hover{background:var(--surface-3);color:var(--text)}
+.main.has-thread .greeting,.main.has-thread .chips{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* thread */
+.thread{display:none;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.main.has-thread .thread{display:block}
+.thread-inner{width:min(var(--w),100%);margin:0 auto;padding:22px 16px 10px;display:flex;flex-direction:column;gap:24px}
+.msg{animation:rise .3s cubic-bezier(.2,.7,.2,1) both}
+.msg.user{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.msg.user .bubble{max-width:78%;background:var(--user-bubble);padding:10px 18px;border-radius:22px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.55}
+.msg.user .tagline{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--surface-2);font-size:12.5px;font-weight:500;color:var(--text-2);max-width:260px}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill svg{width:13px;height:13px;flex:none}
+.msg.bot{font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+.msg.bot .actions{display:flex;gap:2px;margin:6px 0 0 -6px;opacity:0;transition:opacity .15s}
+.msg.bot:hover .actions,.msg.bot.last .actions{opacity:1}
+.msg.bot .actions .ibtn{width:30px;height:30px;color:var(--muted)}
+.msg.bot .actions .ibtn svg{width:16px;height:16px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--text);vertical-align:-1px;animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.thought{margin-bottom:10px;font-size:14px;color:var(--muted)}
+.thought summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.thought summary::-webkit-details-marker{display:none}
+.thought summary svg{width:14px;height:14px;transition:transform .15s}
+.thought[open] summary svg{transform:rotate(180deg)}
+.thought p{margin-top:6px;padding-left:12px;border-left:2px solid var(--line-2)}
+.err{color:var(--danger);font-size:14px}
+/* markdown */
+.md p{margin:0 0 12px}
+.md p:last-child{margin-bottom:0}
+.md h4{font-size:16px;font-weight:600;margin:16px 0 8px}
+.md h4:first-child{margin-top:0}
+.md ul,.md ol{margin:0 0 12px 22px}
+.md li{margin:4px 0}
+.md li::marker{color:var(--muted)}
+.md code{font:13.5px/1.4 var(--mono);background:var(--surface);padding:2px 6px;border-radius:6px}
+.md pre{background:var(--surface);padding:12px 14px;border-radius:12px;overflow:auto;margin:0 0 12px}
+.md pre code{background:none;padding:0}
+.md strong{font-weight:600}
+.md em{color:var(--text-2)}
+
+/* composer */
+.composer-wrap{width:min(var(--w),100%);margin:0 auto;padding:0 16px;flex:none;position:relative;z-index:3}
+.composer{background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:0 2px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;transition:border-color .15s,border-radius .15s}
+.composer:focus-within{border-color:var(--line-2)}
+.attach-row{display:none;flex-wrap:wrap;gap:8px;padding:12px 14px 0}
+.composer.has-attach .attach-row{display:flex}
+.attach{display:flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 10px;border-radius:10px;background:var(--surface-2);font-size:13px;max-width:240px}
+.attach .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attach .rm{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--muted)}
+.attach .rm:hover{background:var(--surface-3);color:var(--text)}
+.attach .rm svg{width:13px;height:13px}
+.input-row{display:flex;align-items:flex-end;gap:4px;padding:7px 8px}
+.tag{display:none;align-items:center;gap:6px;height:30px;padding:0 4px 0 10px;border-radius:9px;background:var(--surface-2);font-size:13px;font-weight:500;color:var(--text);margin:0 2px 4px 0;white-space:nowrap}
+.tag.on{display:inline-flex}
+.tag .rm{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--muted)}
+.tag .rm svg{width:13px;height:13px}
+.tag .rm:hover{background:var(--surface-3);color:var(--text)}
+#input{flex:1;min-width:40px;background:none;border:0;outline:0;resize:none;min-height:36px;max-height:220px;padding:7px 6px;line-height:22px;font-size:16px;color:var(--text);scrollbar-width:thin}
+#input::placeholder{color:var(--muted)}
+.think-btn{height:36px;padding:0 12px 0 9px;border-radius:999px;display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:14px;flex:none;transition:background .15s,color .15s}
+.think-btn svg{width:18px;height:18px}
+.think-btn:hover{background:var(--surface-2);color:var(--text)}
+.think-btn.on{background:var(--accent-soft);color:var(--accent)}
+.mic.on{color:var(--danger);background:rgba(240,96,95,.12)}
+.send{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none;transition:transform .12s,filter .15s}
+.send:hover{filter:brightness(1.06)}
+.send:active{transform:scale(.94)}
+.send svg{stroke:var(--accent-ink);stroke-width:2.4}
+.send.stop svg{fill:var(--accent-ink);stroke:none}
+.send .i-wave,.send .i-up,.send .i-stop{display:none}
+.send[data-state="idle"] .i-wave,.send[data-state="ready"] .i-up,.send[data-state="streaming"] .i-stop{display:block}
+.disclaimer{text-align:center;font-size:12px;color:var(--muted);padding:9px 8px 10px;min-height:34px}
+.main:not(.has-thread) .disclaimer{display:none}
+.home-note{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);padding:0 16px;pointer-events:none}
+.main.has-thread .home-note{display:none}
+
+/* ================= Overlays ================= */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.overlay.open{display:flex}
+.dialog{width:min(560px,100%);background:var(--rail);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;animation:pop .18s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.dialog-h{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 18px;border-bottom:1px solid var(--line)}
+.dialog-h h3{font-size:16px;font-weight:600;flex:1}
+.dialog-h input{flex:1;background:none;border:0;outline:0;font-size:16px;color:var(--text)}
+.dialog-h input::placeholder{color:var(--muted)}
+.dialog-b{padding:8px;max-height:52vh;overflow-y:auto;scrollbar-width:thin}
+.dialog-b.pad{padding:18px}
+.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;color:var(--text-2)}
+.pick:hover,.pick.focus{background:var(--surface);color:var(--text)}
+.pick svg.icon{width:18px;height:18px;color:var(--muted)}
+.pick .pt{flex:1;min-width:0}
+.pick .pt b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .pt small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-2);padding:2px 7px;border-radius:999px;flex:none}
+.pick .pdf{flex:none;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--accent);border:1px solid var(--accent-soft);background:var(--accent-soft);padding:3px 9px;border-radius:999px;text-decoration:none}
+.pick .pdf:hover{filter:brightness(1.15)}
+.pfilters{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 4px;border-bottom:1px solid var(--line)}
+.pfilters button{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--text-2);background:transparent}
+.pfilters button.on{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+.pfilters .cnt{opacity:.6;margin-left:4px}
+.paper-card{display:flex;align-items:center;gap:12px;max-width:78%;margin-top:8px;padding:10px 14px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .15s}
+.paper-card:hover{border-color:var(--accent)}
+.paper-card svg.icon{width:20px;height:20px;color:var(--accent);flex:none}
+.paper-card .pt{flex:1;min-width:0}
+.paper-card .pt b{display:block;font-weight:500;font-size:14px}
+.paper-card .pt small{display:block;font-size:12.5px;color:var(--muted)}
+.paper-card .open{flex:none;font-size:12px;font-weight:600;color:var(--accent)}
+
+/* ---- paper room: the paper's pages beside the chat, answers listed item by item ---- */
+.ppane{display:none;flex:none;width:clamp(320px,42%,620px);height:100%;border-right:1px solid var(--line);background:var(--rail);flex-direction:column;position:relative;z-index:20}
+.app.paper.pane-on .ppane{display:flex}
+.ppane .ph{display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-bottom:1px solid var(--line);min-height:var(--top-h)}
+.ppane .ph .pt{flex:1;min-width:0}
+.ppane .ph b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppane .ph small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppane .ph .pdf{flex:none;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px;text-decoration:none}
+.ptabs{display:flex;gap:4px;padding:8px 12px 0}
+.ptabs button{font-size:13px;padding:6px 12px;border-radius:999px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px}
+.ptabs button.on{background:var(--surface);color:var(--text);font-weight:500}
+.ptabs .n{font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:999px}
+.ptabs .n:empty{display:none}
+.pview{flex:1;min-height:0;overflow:auto;padding:12px;background:var(--bg);overscroll-behavior:contain}
+.pview img{display:block;width:calc(100% * var(--z,1));max-width:none;margin:0 auto;border-radius:6px;box-shadow:var(--shadow);background:#fff;min-height:200px;cursor:zoom-in}
+.pview img.zoomed{cursor:zoom-out}
+.pnav{display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+.pnav .pg{flex:1;text-align:center;font-size:13px;color:var(--text-2)}
+.pnav .ibtn{width:34px;height:34px;border:1px solid var(--line-2)}
+.pnav .ibtn:disabled{opacity:.35}
+.answers{flex:1;min-height:0;overflow:auto;padding:8px 12px;display:none}
+.ppane.answers-tab .pview,.ppane.answers-tab .pnav{display:none}
+.ppane.answers-tab .answers{display:block}
+.ans{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;color:var(--text-2)}
+.ans:hover{background:var(--surface)}
+.ans .q{flex:none;min-width:44px;height:26px;padding:0 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:12.5px;display:grid;place-items:center}
+.ans .at{flex:1;min-width:0}
+.ans .at b{display:block;font-size:13.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ans .at small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ans .st{flex:none;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ans .st.ok{color:var(--accent)}
+.empty-ans{color:var(--muted);font-size:13.5px;padding:18px 8px;text-align:center;line-height:1.5}
+.pstrip{display:none;width:min(var(--w),100%);margin:0 auto;padding:10px 16px 0}
+.app.paper:not(.pane-on) .main.has-thread .pstrip{display:block}
+.pstrip button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--text-2);font-size:12.5px}
+.pstrip button svg.icon{width:18px;height:18px;color:var(--accent);flex:none}
+.pstrip button .pt{flex:1;min-width:0}
+.pstrip button b{display:block;color:var(--text);font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstrip button .open{flex:none;color:var(--accent);font-weight:600}
+.qwrap{display:none;align-items:center;gap:6px;flex:none}
+.app.paper .qwrap{display:flex}
+.qwrap label{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.qwrap input{width:78px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);padding:0 8px;font-size:13.5px}
+.qwrap input:focus{outline:none;border-color:var(--accent)}
+.qwrap input::placeholder{color:var(--muted)}
+.pill.q{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:760px){.qwrap label{display:none}.qwrap input{width:74px;font-size:13px}}
+@media (min-width:981px){.pview{padding-left:26px}}   /* keep the page clear of the sidebar tab */
+@media (max-width:980px){
+  .app.paper.pane-on .ppane{display:none}
+  .app.paper .ppane.open{display:flex;position:fixed;inset:0;width:auto;border:0;z-index:60}
+  .app.paper .main.has-thread .pstrip{display:block}
+}
+.dialog .empty{padding:22px;text-align:center;color:var(--muted);font-size:14px}
+.dialog p{font-size:14.5px;color:var(--text-2);line-height:1.6}
+.dialog p+p{margin-top:10px}
+.field{margin-top:14px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.field input,.field select{width:100%;height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);outline:0}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field .hint{font-size:12.5px;color:var(--danger);margin-top:5px;display:none}
+.field.bad .hint{display:block}
+.field.bad input,.field.bad select{border-color:var(--danger)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:11px;font-weight:600;font-size:14.5px;background:var(--accent);color:var(--accent-ink);width:100%;margin-top:18px}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:var(--surface);color:var(--text)}
+.fine{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px}
+.done{text-align:center;padding:10px 0 4px}
+.done .ok{width:46px;height:46px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 12px}
+.done h4{font-size:18px;font-weight:600;margin-bottom:6px}
+.kbd{font:12px var(--mono);background:var(--surface);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px;color:var(--text-2)}
+.rows{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:14px;color:var(--text-2);margin-top:14px;align-items:center}
+
+/* user menu */
+.menu{position:absolute;bottom:46px;left:0;width:236px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);display:none;z-index:40;animation:pop .15s both}
+.menu.open{display:block}
+.menu .mi{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;border-radius:9px;font-size:14px;color:var(--text-2);text-align:left;white-space:nowrap}
+.menu .mi:hover{background:var(--surface-2);color:var(--text)}
+.menu .mi svg{width:17px;height:17px;color:var(--muted)}
+.menu .mi.danger:hover{color:var(--danger)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.menu .who{padding:8px 10px 6px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* toasts */
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;pointer-events:none}
+.toast{background:var(--text);color:var(--bg);font-size:14px;font-weight:500;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);animation:pop .2s both}
+
+/* ================= Responsive ================= */
+@media (max-width:760px){
+  :root{--top-h:52px}
+  .rail{position:fixed;top:0;bottom:0;left:0;width:min(300px,85vw);transform:translateX(-100%);transition:transform .25s cubic-bezier(.2,.7,.2,1);border-right:1px solid var(--line)}
+  .app.expanded .rail{transform:none}
+  .resizer{position:fixed;top:0;bottom:0;left:0;transition:left .25s cubic-bezier(.2,.7,.2,1)}
+  .app.expanded .resizer{left:min(300px,85vw)}
+  .app.swiping .resizer{transition:none}
+  .resizer::before,.resizer::after{display:none}
+  .side-tab{width:20px;height:56px}
+  .backdrop{display:block;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .app.expanded .backdrop{opacity:1;visibility:visible}
+  .menu-btn{display:grid}
+  .tab{padding:0 12px}
+  .link-btn .txt{display:none}
+  .link-btn{padding:0 9px}
+  .msg.user .bubble{max-width:90%}
+  .chips{margin-top:18px}
+  .main{padding-bottom:6vh}
+  .composer-wrap{padding:0 10px}
+  .composer{border-radius:24px}
+  .think-btn .txt{display:none}
+  .think-btn{width:36px;padding:0;justify-content:center}
+  .thread-inner{padding:14px 12px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="mark"><svg viewBox="0 0 32 32"><path d="M5 18h5l3-10 5 20 4-12 2 4h7"/></svg></div></div>
+
+<!-- ================= Icon sprite (Lucide-style, inline so nothing is fetched) ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-think" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="rail" id="rail" aria-label="Sidebar">
+    <div class="rail-top">
+      <a class="logo" href="#" id="logoBtn" data-tip="Pulse" aria-label="Pulse — new chat">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0C0B09" stroke="rgba(244,241,233,.25)"/><path d="M5 18h5l3-10 5 20 4-12 2 4h7" stroke="#35D99C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="word">Pulse</span>
+      </a>
+      <button class="ibtn rail-toggle" id="collapseBtn" aria-label="Close sidebar"><svg class="icon"><use href="#i-panel"/></svg></button>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <button class="nav-item" id="newChatBtn" data-tip="New chat"><svg class="icon"><use href="#i-edit"/></svg><span class="label">New chat</span></button>
+      <button class="nav-item" id="searchBtn" data-tip="Search chats"><svg class="icon"><use href="#i-search"/></svg><span class="label">Search chats</span></button>
+      <button class="nav-item expand-only" id="expandBtn" data-tip="Chats"><svg class="icon"><use href="#i-chat"/></svg><span class="label">Chats</span></button>
+      <button class="nav-item" id="papersBtn" data-tip="Past papers"><svg class="icon"><use href="#i-library"/></svg><span class="label">Past papers</span></button>
+    </nav>
+
+    <div class="chats" id="chatList" aria-label="Chat history"></div>
+
+    <div class="rail-bottom">
+      <div class="menu" id="userMenu" role="menu">
+        <div class="who" id="menuWho">Loading…</div>
+        <button class="mi" id="themeBtn"><svg class="icon"><use href="#i-moon"/></svg><span id="themeLabel">Light mode</span></button>
+        <button class="mi" id="menuProfile"><svg class="icon"><use href="#i-user"/></svg>Your profile</button>
+        <button class="mi" id="menuAbout"><svg class="icon"><use href="#i-help"/></svg>About Pulse</button>
+        <a class="mi" href="../"><svg class="icon"><use href="#i-home"/></svg>Pulse home</a>
+        <hr>
+        <button class="mi" id="logoutBtn"><svg class="icon"><use href="#i-logout"/></svg>Log out</button>
+        <button class="mi danger" id="clearBtn"><svg class="icon"><use href="#i-trash"/></svg>Clear all chats</button>
+      </div>
+      <button class="user-btn" id="userBtn" data-tip="Account" aria-haspopup="menu">
+        <span class="avatar" id="avatar"><svg><use href="#i-user"/></svg></span>
+        <span class="label"><span id="userName">Guest</span><small id="userSub">Pulse beta</small></span>
+      </button>
+    </div>
+  </aside>
+  <div class="resizer" id="resizer">
+    <button class="side-tab" id="sideTab" type="button" aria-label="Open sidebar" aria-expanded="false" title="Open sidebar"><svg class="icon"><use href="#i-chev-r"/></svg></button>
+  </div>
+  <div class="backdrop" id="backdrop"></div>
+
+  <aside class="ppane" id="ppane" aria-label="Paper">
+    <div class="ph">
+      <span class="pt"><b id="ppTitle"></b><small id="ppSub"></small></span>
+      <a class="pdf" id="ppPdf" href="#" target="_blank" rel="noopener" title="Open the PDF in a new tab">PDF</a>
+      <button type="button" class="ibtn" id="ppClose" aria-label="Hide paper"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="ptabs" role="tablist">
+      <button type="button" data-tab="paper" class="on" role="tab">Paper</button>
+      <button type="button" data-tab="answers" role="tab">Answers <span class="n" id="ansCount"></span></button>
+    </div>
+    <div class="pview" id="pview"><img id="pimg" alt="Paper page" draggable="false"></div>
+    <div class="pnav">
+      <button type="button" class="ibtn" id="ppPrev" aria-label="Previous page"><svg class="icon"><use href="#i-chev-l"/></svg></button>
+      <span class="pg" id="ppPage"></span>
+      <button type="button" class="ibtn" id="ppZoom" aria-label="Zoom" title="Zoom"><svg class="icon"><use href="#i-search"/></svg></button>
+      <button type="button" class="ibtn" id="ppNext" aria-label="Next page"><svg class="icon"><use href="#i-chev-r"/></svg></button>
+    </div>
+    <div class="answers" id="answers"></div>
+  </aside>
+
+  <!-- ================= Main ================= -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="left">
+        <button class="ibtn menu-btn" id="menuBtn" aria-label="Open sidebar"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Mode">
+        <button class="tab active" role="tab" data-mode="chat" aria-selected="true">Chat</button>
+        <button class="tab" role="tab" data-mode="practise" aria-selected="false"><svg class="icon"><use href="#i-spark"/></svg>Practise</button>
+      </div>
+      <div class="right">
+        <button class="link-btn" id="profileBtn" aria-label="Your profile"><svg class="icon"><use href="#i-cap"/></svg><span class="txt" id="profileBtnTxt">Set curriculum</span></button>
+        <button class="ibtn" id="aboutBtn" aria-label="About Pulse"><svg class="icon"><use href="#i-help"/></svg></button>
+      </div>
+    </header>
+
+    <h1 class="greeting" id="greeting">What are we studying today?</h1>
+
+    <div class="pstrip" id="pstrip"><button type="button" id="pstripBtn"><svg class="icon"><use href="#i-file"/></svg><span class="pt"><b></b><small></small></span><span class="open">View paper</span></button></div>
+
+    <section class="thread" id="thread" aria-live="polite">
+      <div class="thread-inner" id="threadInner" role="log"></div>
+    </section>
+
+    <div class="composer-wrap" id="composerWrap">
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="attach-row" id="attachRow"></div>
+        <div class="input-row">
+          <button type="button" class="ibtn" id="attachBtn" aria-label="Add files"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <input type="file" id="fileInput" multiple hidden>
+          <span class="qwrap"><label for="qField" id="qLabel">Item</label><input id="qField" placeholder="e.g. 1(a)" maxlength="10" autocomplete="off" aria-label="Item or question number"></span>
+          <span class="tag" id="tag"><span id="tagText"></span><button type="button" class="rm" id="tagRm" aria-label="Remove"><svg class="icon"><use href="#i-x"/></svg></button></span>
+          <textarea id="input" rows="1" placeholder="Ask Pulse" aria-label="Message Pulse" enterkeyhint="send" autocapitalize="sentences"></textarea>
+          <button type="button" class="think-btn" id="thinkBtn" aria-pressed="false" title="Think longer before answering"><svg class="icon"><use href="#i-think"/></svg><span class="txt">Think</span></button>
+          <button type="button" class="ibtn mic" id="micBtn" aria-label="Dictate"><svg class="icon"><use href="#i-mic"/></svg></button>
+          <button type="submit" class="send" id="sendBtn" data-state="idle" aria-label="Send">
+            <svg class="icon i-wave"><use href="#i-wave"/></svg>
+            <svg class="icon i-up"><use href="#i-up"/></svg>
+            <svg class="icon i-stop"><use href="#i-stop"/></svg>
+          </button>
+        </div>
+      </form>
+      <p class="disclaimer" id="disclaimer"></p>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <p class="home-note" id="homeNote"></p>
+  </main>
+</div>
+
+<!-- ================= Picker (search / papers) ================= -->
+<div class="overlay" id="pickerOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="dialog-h">
+      <svg class="icon" style="color:var(--muted)"><use href="#i-search"/></svg>
+      <input id="pickerInput" placeholder="Search" aria-label="Search">
+      <span id="pickerTitle" class="sr">Search</span>
+      <button class="ibtn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="pfilters" id="pickerFilters" hidden></div>
+    <div class="dialog-b" id="pickerList"></div>
+  </div>
+</div>
+
+<!-- ================= Profile ================= -->
+<div class="overlay" id="profileOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="dialog-h"><h3 id="profileTitle">Your profile</h3><button class="ibtn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="dialog-b pad">
+      <form id="profileForm" novalidate>
+        <p>Pulse pitches every answer at your curriculum. Keep this up to date and replies stay on the right syllabus.</p>
+        <div class="field" id="fName"><label for="pfName">Your name</label><input id="pfName" autocomplete="name" placeholder="Even a first name works"><div class="hint">Tell us your name.</div></div>
+        <div class="field"><label for="pfEmail">Email</label><input id="pfEmail" disabled></div>
+        <div class="field" id="fCurr"><label for="pfCurr">Curriculum</label>
+          <select id="pfCurr"><option value="">Choose a curriculum…</option><option>UNEB</option><option>Cambridge</option><option>IB</option><option>Not sure / more than one</option></select>
+          <div class="hint">Pick a path — "Not sure" counts too.</div></div>
+        <button class="btn" type="submit" id="pfSave">Save changes</button>
+        <p class="fine">Your chats are saved to your account and follow you to any device you log in on.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= About ================= -->
+<div class="overlay" id="aboutOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="dialog-h"><h3 id="aboutTitle">About Pulse</h3><button class="ibtn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="dialog-b pad">
+      <p>Pulse is a study companion that knows <strong>UNEB</strong> from P1 to S6, <strong>Cambridge</strong> from Primary to A Level, and the <strong>IB Diploma</strong> — past papers, adaptive practice and progress you can actually see. Built in Kampala, for classrooms everywhere.</p>
+      <p>Guides are for orientation, not certification — always confirm current syllabuses with your school, UNEB, NCDC, Cambridge International or the IB.</p>
+      <div class="rows">
+        <span>New chat</span><span><span class="kbd">Ctrl</span> <span class="kbd">Shift</span> <span class="kbd">O</span></span>
+        <span>Search chats</span><span><span class="kbd">Ctrl</span> <span class="kbd">K</span></span>
+        <span>Send · new line</span><span><span class="kbd">Enter</span> · <span class="kbd">Shift</span> <span class="kbd">Enter</span></span>
+        <span>Sidebar</span><span>Tap the tab on its edge · drag the edge to resize</span>
+      </div>
+      <a class="btn ghost" href="mailto:hello@pulse.app"><svg class="icon" style="width:16px;height:16px"><use href="#i-mail"/></svg>hello@pulse.app</a>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="../vendor/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../papers/library.js"></script>
+<script>
+(async () => {
+'use strict';
+
+/* ============================================================
+   0.  Account gate (Supabase) — no session, no app
+   ============================================================ */
+const CFG = window.PULSE_CONFIG;
+const sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const AUTH_URL = new URL('../auth/', location.href).href;
+const toAuth = () => location.replace(AUTH_URL);
+const { data: { session } } = await sb.auth.getSession();
+if (!session) { toAuth(); return; }
+const sessionUser = session.user;
+if (/access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname);   // tidy the URL after an OAuth return
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') toAuth(); });
+
+/* ============================================================
+   1.  CONNECT YOUR AI HERE
+   ------------------------------------------------------------
+   streamReply() is the ONLY function you need to replace.
+   - `messages` is the conversation: [{ role: 'system'|'user'|'assistant', content }]
+   - it must be an async generator that yields text chunks (strings)
+   - honour `signal` (AbortSignal) so the Stop button works
+   Flip DEMO to false once your endpoint is live.
+   ============================================================ */
+const DEMO = true;
+
+const SYSTEM_PROMPT =
+  "You are Pulse, a study companion for students in Uganda and international schools. " +
+  "You know UNEB (P1–S6: PLE, UCE in both the old and the new competency-based curriculum, UACE), " +
+  "Cambridge (Primary, Checkpoint, IGCSE Core/Extended, A Level) and the IB (PYP, MYP, DP HL/SL, TOK, EE, CAS). " +
+  "Match the student's curriculum, tier and paper format. Teach step by step, mark honestly against real marking schemes, and keep answers concise. " +
+  "When a message ends with a [Paper: …] block the student is working through that exam paper: the page-image URL shows the exact items on the page they are looking at. " +
+  "Read it, find the item they named, mark their answer against that board's marking conventions, state the marks awarded out of the item's total, say what would earn the missing marks, and give a model answer only when asked.";
+
+async function* streamReply(messages, { think, signal }) {
+  if (DEMO) { yield* demoStream(messages, { think, signal }); return; }
+
+  // Example: a plain-text streaming endpoint on YOUR server (which holds the provider key —
+  // never ship an OpenAI/Anthropic key in client-side code). Your server receives
+  // { messages, think } and streams back the assistant's text.
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages, think }),
+    signal,
+  });
+  if (!res.ok || !res.body) throw new Error(`The study server answered ${res.status}.`);
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    yield dec.decode(value, { stream: true });
+  }
+}
+
+/* ============================================================
+   2.  App config
+   ============================================================ */
+const KEYS = { chats: 'pulse.chats.' + sessionUser.id, legacyChats: 'pulse.chats.v1', theme: 'pulse.theme', sidebar: 'pulse.sidebar', sidebarW: 'pulse.sidebarW', mode: 'pulse.mode' };
+
+const TAGS = {
+  paper:   { label: 'Past paper',    icon: 'i-file',     placeholder: 'Which subject and paper? e.g. UCE Biology · Paper 1 · 2025 — or pick one under Past papers' },
+  explain: { label: 'Explain',       icon: 'i-bulb',     placeholder: 'What topic, and for which class? e.g. osmosis for S3' },
+  plan:    { label: 'Revision plan', icon: 'i-calendar', placeholder: 'Which exams are coming up, and how many hours a day do you have?' },
+};
+
+/* ---- the paper library (papers/library.js) — real PDFs with a title, a one-line summary and an absolute URL ---- */
+const paperTitle = p => `${p.level} ${p.subject} · ${p.paper}${p.kind ? ' (' + p.kind + ')' : ''}`;
+const paperSub = p => [p.code, p.session, p.time, p.pages ? p.pages + ' pages' : ''].filter(Boolean).join(' · ');
+const LIBRARY = (window.PULSE_LIBRARY || []).map(p => ({ ...p, title: paperTitle(p), sub: paperSub(p), url: new URL('../' + p.file, location.href).href }));
+const paperChip = p => ({ icon: 'i-file', label: `${p.title} · ${p.year}`, tag: 'paper', text: `${p.title} · ${p.session}`, paper: p });
+
+const MODES = {
+  chat: {
+    greeting: 'What are we studying today?',
+    placeholder: 'Ask Pulse',
+    chips: [
+      { icon: 'i-file',     label: 'Practise a past paper',  tag: 'paper' },
+      { icon: 'i-bulb',     label: 'Explain a topic',        tag: 'explain' },
+      { icon: 'i-calendar', label: 'Plan my revision week',  tag: 'plan' },
+    ],
+  },
+  practise: {
+    greeting: 'Which paper are we sitting today?',
+    placeholder: 'Name a subject and paper, e.g. UCE Biology Paper 2',
+    chips: [
+      ...['Biology', 'Chemistry', 'English Language'].map(sub => LIBRARY.find(p => p.subject === sub && p.paper === 'Paper 1')).filter(Boolean).map(paperChip),
+      { icon: 'i-file', label: 'IGCSE Physics 0625 · Extended · 2022', tag: 'paper', text: 'IGCSE Physics 0625 · Extended · 2022' },
+    ].slice(0, 4),
+  },
+};
+
+/* Papers without a PDF yet: picking one just names it in the chat. Real files live in papers/library.js. */
+const EXAMPLE_PAPERS = [
+  { b: 'UNEB',      t: 'PLE Mathematics',             s: '2022 · both versions' },
+  { b: 'UNEB',      t: 'PLE English',                 s: '2023' },
+  { b: 'UNEB',      t: 'UACE Physics · Paper 1',      s: 'PCM · 2023' },
+  { b: 'Cambridge', t: 'IGCSE Physics 0625',          s: 'Extended · 2022' },
+  { b: 'Cambridge', t: 'IGCSE Maths 0580',            s: 'Extended · 2023' },
+  { b: 'Cambridge', t: 'A Level Chemistry 9701',      s: 'Paper 4 · 2023' },
+  { b: 'Cambridge', t: 'Checkpoint Primary English',  s: 'Stage 6 · 2023' },
+  { b: 'IB',        t: 'HL Maths AA',                 s: 'May 2024 · Paper 1' },
+  { b: 'IB',        t: 'TOK essay prompts',           s: 'May 2025' },
+  { b: 'IB',        t: 'MYP Personal Project',        s: 'Criteria A–D' },
+];
+const PAPERS = [...LIBRARY.map(p => ({ b: p.board, t: p.title, s: p.sub, lib: p })), ...EXAMPLE_PAPERS];
+
+/* ============================================================
+   3.  State & storage
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = () => matchMedia('(max-width: 760px)').matches;
+
+const state = {
+  chats: load(KEYS.chats, []),
+  activeId: null,
+  mode: load(KEYS.mode, 'chat'),
+  tag: null,
+
+  attachments: [],
+  think: false,
+  streaming: false,
+  abort: null,
+  hiddenChips: new Set(),
+  user: { id: sessionUser.id, email: sessionUser.email || '', name: sessionUser.user_metadata?.name || sessionUser.user_metadata?.full_name || '', curriculum: sessionUser.user_metadata?.curriculum || '', avatar: sessionUser.user_metadata?.avatar_url || sessionUser.user_metadata?.picture || '' },
+};
+
+const el = {
+  app: $('#app'), main: $('#main'), rail: $('#rail'), backdrop: $('#backdrop'),
+  greeting: $('#greeting'), chips: $('#chips'), thread: $('#thread'), threadInner: $('#threadInner'),
+  composerWrap: $('#composerWrap'), composer: $('#composer'), input: $('#input'),
+  tag: $('#tag'), tagText: $('#tagText'), attachRow: $('#attachRow'), fileInput: $('#fileInput'),
+  thinkBtn: $('#thinkBtn'), micBtn: $('#micBtn'), sendBtn: $('#sendBtn'),
+  chatList: $('#chatList'), disclaimer: $('#disclaimer'), homeNote: $('#homeNote'),
+  avatar: $('#avatar'), userName: $('#userName'), userSub: $('#userSub'), menuWho: $('#menuWho'),
+  userMenu: $('#userMenu'), themeLabel: $('#themeLabel'),
+  pickerOverlay: $('#pickerOverlay'), pickerInput: $('#pickerInput'), pickerList: $('#pickerList'), pickerTitle: $('#pickerTitle'),
+  ppane: $('#ppane'), pimg: $('#pimg'), qField: $('#qField'),
+};
+
+const activeChat = () => state.chats.find(c => c.id === state.activeId) || null;
+/* ---- chats live in Supabase (table `chats`, one row per chat); localStorage is only a per-user cache ---- */
+const cacheChats = () => save(KEYS.chats, state.chats.slice(0, 200));
+const rowOf = c => ({
+  id: c.id, user_id: state.user.id, title: c.title || 'New chat', mode: c.mode || 'chat', paper: c.paper || null,
+  messages: c.messages.filter(m => !m.pending || m.content).map(m => ({ id: m.id, role: m.role, content: m.content, text: m.text, tag: m.tag, files: (m.files || []).map(f => ({ name: f.name, size: f.size })), paper: m.paper || undefined, q: m.q || undefined, page: m.page || undefined, local: m.local || undefined, thought: m.thought, error: m.error, ts: m.ts })),
+  created_at: new Date(c.createdAt || Date.now()).toISOString(), updated_at: new Date(c.updatedAt || Date.now()).toISOString(),
+});
+const chatOf = r => ({ id: r.id, title: r.title || '', mode: r.mode || 'chat', paper: r.paper || null, messages: Array.isArray(r.messages) ? r.messages : [], createdAt: Date.parse(r.created_at) || Date.now(), updatedAt: Date.parse(r.updated_at) || Date.now() });
+const pendingSaves = new Map();
+let syncWarned = false;
+function persistChat(chat) {                         // debounced upsert of one chat
+  cacheChats();
+  if (!chat) return;
+  clearTimeout(pendingSaves.get(chat.id));
+  pendingSaves.set(chat.id, setTimeout(async () => {
+    pendingSaves.delete(chat.id);
+    if (!state.chats.includes(chat)) return;         // deleted in the meantime
+    const { error } = await sb.from('chats').upsert(rowOf(chat));
+    if (error) { console.warn('[pulse] save failed', error); if (!syncWarned) { syncWarned = true; toast("Couldn't save to your account — check your connection"); } }
+  }, 500));
+}
+async function loadChats() {
+  const { data, error } = await sb.from('chats').select('id,title,mode,paper,messages,created_at,updated_at').order('updated_at', { ascending: false }).limit(200);
+  if (error) { console.warn('[pulse] load failed', error); toast("Couldn't load your chats — showing what's on this device"); return; }
+  const local = new Map(state.chats.map(c => [c.id, c]));
+  const remote = data.map(r => { const l = local.get(r.id); return l && (r.id === state.activeId || pendingSaves.has(r.id)) ? l : chatOf(r); });
+  const ids = new Set(remote.map(c => c.id));
+  state.chats = [...state.chats.filter(c => !ids.has(c.id) && (c.id === state.activeId || pendingSaves.has(c.id))), ...remote];
+  // one-off: chats made before accounts existed (guest version) move into this account
+  const legacy = load(KEYS.legacyChats, null);
+  if (Array.isArray(legacy) && legacy.length) {
+    const old = legacy.filter(c => c && c.id && !ids.has(c.id) && Array.isArray(c.messages) && c.messages.length);
+    const { error: e2 } = old.length ? await sb.from('chats').upsert(old.map(rowOf)) : { error: null };
+    if (!e2) { localStorage.removeItem(KEYS.legacyChats); state.chats = [...state.chats, ...old.map(c => ({ ...c, mode: c.mode || 'chat' }))].sort((a, b) => b.updatedAt - a.updatedAt); if (old.length) toast(`Moved ${old.length} chat${old.length > 1 ? 's' : ''} from this device into your account`); }
+  }
+  cacheChats(); renderChatList();
+}
+async function loadProfile() {
+  const meta = sessionUser.user_metadata || {};
+  let { data: p, error } = await sb.from('profiles').select('name,curriculum').eq('id', sessionUser.id).maybeSingle();
+  if (error) console.warn('[pulse] profile load failed', error);
+  if (!p && !error) {                                  // row missing (shouldn't happen — the DB trigger creates it) → create it
+    p = { name: meta.name || meta.full_name || (sessionUser.email || '').split('@')[0], curriculum: meta.curriculum || null };
+    await sb.from('profiles').upsert({ id: sessionUser.id, ...p });
+  }
+  if (p) { state.user.name = p.name || state.user.name; state.user.curriculum = p.curriculum || ''; }
+  renderUser(); maybeAskCurriculum();
+}
+/* Google / Apple sign-ups skip the sign-up form, so they arrive without a curriculum. Ask once (per account, per
+   device) by opening the profile dialog — the system prompt and the paper picker depend on it. */
+function maybeAskCurriculum() {
+  const provider = sessionUser.app_metadata?.provider || 'email';
+  const key = 'pulse:askedCurriculum:' + sessionUser.id;
+  if (state.user.curriculum || provider === 'email' || localStorage.getItem(key)) return;
+  localStorage.setItem(key, '1');
+  openProfile();
+  toast(`Welcome${state.user.name ? ', ' + state.user.name.split(/\s+/)[0] : ''}! Pick your curriculum so answers match your papers.`);
+}
+const studentNote = () => {
+  const u = state.user, bits = [];
+  if (u.name) bits.push(`The student's name is ${u.name.split(/\s+/)[0]}.`);
+  if (u.curriculum && u.curriculum !== 'Not sure / more than one') bits.push(`They follow the ${u.curriculum} curriculum — assume it unless they say otherwise.`);
+  return bits.length ? ' ' + bits.join(' ') : '';
+};
+
+/* ============================================================
+   4.  Home (greeting, chips, mode)
+   ============================================================ */
+function renderHome() {
+  const m = MODES[state.mode] || MODES.chat;
+  el.greeting.textContent = m.greeting;
+  if (!state.tag) el.input.placeholder = m.placeholder;
+  $$('.tab').forEach(t => { const on = t.dataset.mode === state.mode; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+  el.chips.innerHTML = '';
+  m.chips.forEach((c, i) => {
+    const key = state.mode + ':' + i;
+    if (state.hiddenChips.has(key)) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip';
+    b.innerHTML = `<svg class="icon"><use href="#${c.icon}"/></svg><span>${esc(c.label)}</span><span class="x" role="button" aria-label="Hide suggestion"><svg class="icon"><use href="#i-x"/></svg></span>`;
+    b.addEventListener('click', e => {
+      if (e.target.closest('.x')) { state.hiddenChips.add(key); b.remove(); return; }
+      setTag(c.tag);
+      if (c.paper) { openPaper(c.paper); return; }
+      if (c.text) { el.input.value = c.text; autosize(); updateSend(); }
+      el.input.focus();
+    });
+    el.chips.appendChild(b);
+  });
+}
+
+function setMode(mode) {
+  if (!MODES[mode]) return;
+  state.mode = mode; save(KEYS.mode, mode);
+  newChat();
+}
+
+function setTag(tag) {
+  state.tag = TAGS[tag] ? tag : null;
+  el.tag.classList.toggle('on', !!state.tag);
+  if (state.tag) {
+    el.tagText.textContent = TAGS[tag].label;
+    el.input.placeholder = TAGS[tag].placeholder;
+  } else {
+    el.input.placeholder = (MODES[state.mode] || MODES.chat).placeholder;
+  }
+}
+
+/* ============================================================
+   5.  Composer
+   ============================================================ */
+function autosize() {
+  el.input.style.height = 'auto';
+  el.input.style.height = Math.min(el.input.scrollHeight, 220) + 'px';
+  el.composer.style.borderRadius = el.input.scrollHeight > 40 || state.attachments.length ? '24px' : '';
+}
+function updateSend() {
+  const has = el.input.value.trim().length > 0 || state.attachments.length > 0;
+  el.sendBtn.dataset.state = state.streaming ? 'streaming' : has ? 'ready' : 'idle';
+  el.sendBtn.classList.toggle('stop', state.streaming);
+  el.sendBtn.setAttribute('aria-label', state.streaming ? 'Stop' : has ? 'Send' : 'Dictate');
+}
+function renderAttachments() {
+  el.attachRow.innerHTML = '';
+  state.attachments.forEach((f, i) => {
+    const d = document.createElement('div'); d.className = 'attach';
+    d.innerHTML = `<svg class="icon" style="width:15px;height:15px;color:var(--muted)"><use href="#i-file"/></svg><span class="n">${esc(f.name)}</span><button type="button" class="rm" aria-label="Remove file"><svg class="icon"><use href="#i-x"/></svg></button>`;
+    $('.rm', d).addEventListener('click', () => { state.attachments.splice(i, 1); renderAttachments(); });
+    el.attachRow.appendChild(d);
+  });
+  el.composer.classList.toggle('has-attach', state.attachments.length > 0);
+  autosize(); updateSend();
+}
+
+el.input.addEventListener('input', () => { autosize(); updateSend(); });
+el.input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!state.streaming) send(); }
+  if (e.key === 'Backspace' && !el.input.value && state.tag) setTag(null);
+});
+el.composer.addEventListener('submit', e => {
+  e.preventDefault();
+  if (state.streaming) return stop();
+  if (!el.input.value.trim() && !state.attachments.length) return toggleMic();
+  send();
+});
+el.composer.addEventListener('click', e => { if (e.target === el.composer || e.target.classList.contains('input-row')) el.input.focus(); });
+$('#tagRm').addEventListener('click', () => { setTag(null); el.input.focus(); });
+el.thinkBtn.addEventListener('click', () => { state.think = !state.think; el.thinkBtn.classList.toggle('on', state.think); el.thinkBtn.setAttribute('aria-pressed', state.think); });
+$('#attachBtn').addEventListener('click', () => el.fileInput.click());
+el.fileInput.addEventListener('change', () => {
+  [...el.fileInput.files].forEach(f => state.attachments.push({ name: f.name, size: f.size, type: f.type }));
+  el.fileInput.value = ''; renderAttachments(); el.input.focus();
+});
+
+/* ---- Dictation (Web Speech API, where the browser supports it) ---- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recBase = '';
+function toggleMic() {
+  if (!SR) return toast("Voice input isn't supported in this browser yet");
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = 'en-GB'; rec.interimResults = true; rec.continuous = true;
+  recBase = el.input.value ? el.input.value.replace(/\s*$/, ' ') : '';
+  rec.onresult = ev => {
+    let t = ''; for (const r of ev.results) t += r[0].transcript;
+    el.input.value = recBase + t; autosize(); updateSend();
+  };
+  rec.onerror = ev => { if (ev.error !== 'aborted') toast(ev.error === 'not-allowed' ? 'Microphone access was blocked' : "Couldn't hear that — try again"); };
+  rec.onend = () => { rec = null; el.micBtn.classList.remove('on'); el.micBtn.setAttribute('aria-label', 'Dictate'); el.input.focus(); };
+  try { rec.start(); el.micBtn.classList.add('on'); el.micBtn.setAttribute('aria-label', 'Stop dictating'); }
+  catch { rec = null; toast("Couldn't start the microphone"); }
+}
+el.micBtn.addEventListener('click', toggleMic);
+
+/* ============================================================
+   6.  Chats: send, stream, render
+   ============================================================ */
+function enterThread() {
+  if (el.main.classList.contains('has-thread')) return;
+  const first = el.composerWrap.getBoundingClientRect().top;
+  el.main.classList.add('has-thread');
+  const last = el.composerWrap.getBoundingClientRect().top;
+  const dy = first - last;
+  if (dy && !reduced) {
+    el.composerWrap.style.transition = 'none';
+    el.composerWrap.style.transform = `translateY(${dy}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.composerWrap.style.transition = 'transform .38s cubic-bezier(.2,.7,.2,1)';
+      el.composerWrap.style.transform = 'translateY(0)';
+      setTimeout(() => { el.composerWrap.style.transition = ''; el.composerWrap.style.transform = ''; }, 420);
+    }));
+  }
+}
+
+function send() {
+  const text = el.input.value.trim();
+  if (!text && !state.attachments.length) return;
+  if (rec) rec.stop();
+  let chat = activeChat();
+  if (!chat) {
+    chat = { id: uid(), title: '', createdAt: Date.now(), updatedAt: Date.now(), mode: state.mode, messages: [] };
+    state.chats.unshift(chat); state.activeId = chat.id;
+  }
+  const tag = state.tag;
+  const files = state.attachments.slice();
+  const body = text || (files.length ? 'Please look at the attached file' + (files.length > 1 ? 's.' : '.') : '');
+  const room = chat.paper || null;                                   // in a paper room: which item and page this answer belongs to
+  const q = room ? (el.qField.value.trim() || null) : null, page = room ? pv.page : null;
+  const content = (tag ? TAGS[tag].label + ': ' : '') + (room && q ? `${itemWord(room)} ${q}: ` : '') + body + (files.length ? '\n\n[Attached: ' + files.map(f => f.name).join(', ') + ']' : '')
+    + (room ? `\n\n[Paper: ${room.title} — ${room.sub}.${q ? ` ${itemWord(room)} ${q}.` : ''} Page ${page} of ${room.pages || '?'}. Page image: ${pageImg(room, page)}. PDF: ${room.url}]` : '');
+  const msg = { id: uid(), role: 'user', content, text: body, tag, files, q, page, ts: Date.now() };
+  if (room) { el.qField.value = ''; el.qField.placeholder = nextItemHint(q); }
+  chat.messages.push(msg);
+  if (!chat.title) chat.title = body.replace(/\s+/g, ' ').slice(0, 48);
+  chat.updatedAt = Date.now();
+
+  el.input.value = ''; state.attachments = []; renderAttachments(); setTag(null); autosize();
+  enterThread();
+  el.threadInner.appendChild(renderMessage(msg));
+  persistChat(chat); renderChatList(); scrollBottom(true);
+  run(chat);
+}
+
+async function run(chat) {
+  const reply = { id: uid(), role: 'assistant', content: '', pending: true, think: state.think, thought: null, ts: Date.now() };
+  chat.messages.push(reply);
+  const node = renderMessage(reply);
+  el.threadInner.appendChild(node);
+  markLast(); scrollBottom(true);
+
+  state.streaming = true; updateSend();
+  const ctrl = new AbortController(); state.abort = ctrl;
+  const t0 = Date.now();
+  const history = [{ role: 'system', content: SYSTEM_PROMPT + studentNote() }, ...chat.messages.filter(m => !m.pending && !m.error).map(m => ({ role: m.role, content: m.content }))];
+  try {
+    for await (const chunk of streamReply(history, { think: state.think, signal: ctrl.signal })) {
+      if (ctrl.signal.aborted) break;
+      if (!reply.content && reply.think) reply.thought = `Thought for ${Math.max(1, Math.round((Date.now() - t0) / 1000))}s`;
+      reply.content += chunk;
+      updateMessage(node, reply);
+      scrollBottom(false);
+    }
+  } catch (err) {
+    if (!ctrl.signal.aborted) { reply.error = err.message || 'Something went wrong.'; console.error(err); }
+  } finally {
+    reply.pending = false;
+    if (ctrl.signal.aborted && !reply.content) reply.content = '*(stopped)*';
+    state.streaming = false; state.abort = null;
+    updateMessage(node, reply); updateSend();
+    chat.updatedAt = Date.now(); persistChat(chat); renderChatList();
+    if (chat.paper && chat.id === state.activeId) renderAnswers();
+  }
+}
+
+function stop() { state.abort?.abort(); }
+
+function regenerate(chat, msgId) {
+  if (state.streaming) stop();
+  const i = chat.messages.findIndex(m => m.id === msgId);
+  if (i < 0) return;
+  chat.messages.splice(i, 1);
+  $(`[data-id="${msgId}"]`, el.threadInner)?.remove();
+  run(chat);
+}
+
+function renderMessage(m) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (m.role === 'user' ? 'user' : 'bot'); d.dataset.id = m.id;
+  if (m.role === 'user') {
+    const pills = [];
+    if (m.tag && TAGS[m.tag]) pills.push(`<span class="pill"><svg class="icon"><use href="#${TAGS[m.tag].icon}"/></svg><span>${esc(TAGS[m.tag].label)}</span></span>`);
+    if (m.q || m.page) pills.push(`<span class="pill q"><svg class="icon"><use href="#i-file"/></svg><span>${m.q ? esc((activeChat()?.paper ? itemWord(activeChat().paper) : 'Item') + ' ' + m.q) + (m.page ? ' · ' : '') : ''}${m.page ? 'p.' + m.page : ''}</span></span>`);
+    (m.files || []).forEach(f => pills.push(`<span class="pill"><svg class="icon"><use href="#i-paper"/></svg><span>${esc(f.name)}</span></span>`));
+    const card = m.paper ? `<a class="paper-card" href="${esc(m.paper.url)}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-file"/></svg><span class="pt"><b>${esc(m.paper.title)}</b><small>${esc(m.paper.sub)}</small></span><span class="open">Open PDF</span></a>` : '';
+    d.innerHTML = (pills.length ? `<div class="tagline">${pills.join('')}</div>` : '') + `<div class="bubble">${esc(m.text ?? m.content)}</div>` + card;
+  } else {
+    d.innerHTML = `<div class="thought-slot"></div><div class="md"></div><div class="actions">
+      <button class="ibtn" data-act="copy" aria-label="Copy"><svg class="icon"><use href="#i-copy"/></svg></button>
+      <button class="ibtn" data-act="regen" aria-label="Try again"><svg class="icon"><use href="#i-refresh"/></svg></button></div>`;
+    d.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const chat = activeChat(); if (!chat) return;
+      if (b.dataset.act === 'copy') navigator.clipboard?.writeText(m.content).then(() => toast('Copied'), () => toast("Couldn't copy"));
+      if (b.dataset.act === 'regen' && !state.streaming) regenerate(chat, m.id);
+    });
+    updateMessage(d, m);
+  }
+  return d;
+}
+
+function updateMessage(node, m) {
+  const slot = $('.thought-slot', node), body = $('.md', node), actions = $('.actions', node);
+  slot.innerHTML = m.thought ? `<details class="thought"><summary><svg class="icon"><use href="#i-chev"/></svg>${esc(m.thought)}</summary><p>Checked the curriculum, tier and paper format before answering, then picked the simplest route to the marks.</p></details>` : '';
+  if (m.error) body.innerHTML = `<span class="err">${esc(m.error)}</span>`;
+  else if (m.pending && !m.content) body.innerHTML = '<span class="dot" aria-label="Thinking"></span>';
+  else body.innerHTML = md(m.content) + (m.pending ? '<span class="dot" style="width:8px;height:8px;margin-left:4px"></span>' : '');
+  actions.style.visibility = m.pending ? 'hidden' : '';
+}
+
+function markLast() { $$('.msg.bot', el.threadInner).forEach((n, i, a) => n.classList.toggle('last', i === a.length - 1)); }
+function scrollBottom(force) {
+  const t = el.thread;
+  const near = t.scrollHeight - t.scrollTop - t.clientHeight < 140;
+  if (force || near) t.scrollTop = t.scrollHeight;
+}
+
+function openChat(id) {
+  if (state.streaming) stop();
+  const chat = state.chats.find(c => c.id === id); if (!chat) return;
+  state.activeId = id;
+  el.threadInner.innerHTML = '';
+  chat.messages.forEach(m => el.threadInner.appendChild(renderMessage(m)));
+  el.main.classList.add('has-thread'); markLast();
+  const lastPage = [...chat.messages].reverse().find(m => m.page);
+  pv.page = lastPage ? lastPage.page : 1; pv.zoom = 1; pv.tab = 'paper';
+  syncPaperUI();
+  renderChatList(); scrollBottom(true);
+  if (isMobile()) setExpanded(false); else el.input.focus();
+}
+
+function newChat() {
+  if (state.streaming) stop();
+  state.activeId = null;
+  el.threadInner.innerHTML = '';
+  el.main.classList.remove('has-thread');
+  syncPaperUI();
+  setTag(null); renderHome(); renderChatList();
+  if (isMobile()) setExpanded(false); else el.input.focus();
+}
+
+function deleteChat(id) {
+  state.chats = state.chats.filter(c => c.id !== id); cacheChats();
+  sb.from('chats').delete().eq('id', id).then(({ error }) => { if (error) { console.warn(error); toast("Couldn't delete that chat from your account"); } });
+  if (state.activeId === id) newChat(); else renderChatList();
+}
+
+/* ============================================================
+   7.  Sidebar
+   ============================================================ */
+function setExpanded(on) {
+  el.app.classList.toggle('expanded', on);
+  if (!isMobile()) save(KEYS.sidebar, on);
+  $('#menuBtn').setAttribute('aria-expanded', on);
+  sideTab.setAttribute('aria-expanded', on);
+  sideTab.setAttribute('aria-label', on ? 'Close sidebar' : 'Open sidebar'); sideTab.title = on ? 'Close sidebar' : 'Open sidebar';
+}
+function groupLabel(ts) {
+  const now = new Date(), day = 864e5;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (ts >= start) return 'Today';
+  if (ts >= start - day) return 'Yesterday';
+  if (ts >= start - 7 * day) return 'Previous 7 days';
+  if (ts >= start - 30 * day) return 'Previous 30 days';
+  return 'Older';
+}
+function renderChatList() {
+  const list = el.chatList; list.innerHTML = '';
+  const chats = [...state.chats].sort((a, b) => b.updatedAt - a.updatedAt);
+  if (!chats.length) { list.innerHTML = '<div class="empty">Your chats will appear here.</div>'; return; }
+  let g = null;
+  chats.forEach(c => {
+    const label = groupLabel(c.updatedAt);
+    if (label !== g) { g = label; const h = document.createElement('h6'); h.textContent = label; list.appendChild(h); }
+    const b = document.createElement('div');
+    b.className = 'chat-item' + (c.id === state.activeId ? ' active' : ''); b.tabIndex = 0; b.setAttribute('role', 'button');
+    b.innerHTML = `<span class="t">${esc(c.title || 'New chat')}</span><button class="del" aria-label="Delete chat"><svg class="icon"><use href="#i-trash"/></svg></button>`;
+    b.addEventListener('click', e => { if (e.target.closest('.del')) { deleteChat(c.id); return; } openChat(c.id); });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChat(c.id); } });
+    list.appendChild(b);
+  });
+}
+/* ---- resizable sidebar: drag the edge, snap shut, double-click / keyboard ---- */
+const RAIL = { min: 200, max: 460, snap: 130, collapsed: 52 };
+const resizer = $('#resizer'), sideTab = $('#sideTab');
+const railMax = () => Math.max(RAIL.min, Math.min(RAIL.max, Math.round(window.innerWidth * 0.45)));
+let railW = Math.max(RAIL.min, Math.min(railMax(), +load(KEYS.sidebarW, 280) || 280));
+function setRailWidth(w, persistW = true) {
+  railW = Math.max(RAIL.min, Math.min(railMax(), Math.round(w)));
+  el.app.style.setProperty('--rail-open', railW + 'px');
+  if (persistW) save(KEYS.sidebarW, railW);
+}
+const toggleSidebar = () => setExpanded(!el.app.classList.contains('expanded'));
+let drag = null, lastPointerAction = 0;
+// Tap / click / Enter on the tab → toggle. Touch, pen and keyboard arrive here as a click; mouse taps are
+// handled in endDrag() below, so any click the browser fires right after a mouse action is ignored.
+sideTab.addEventListener('click', () => { if (Date.now() - lastPointerAction < 150) return; toggleSidebar(); });
+// Mouse only: press on the edge (or the tab) and move → resize; release without moving → treated as a tap
+resizer.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.pointerType !== 'mouse' || isMobile()) return;
+  e.preventDefault();
+  drag = { x: e.clientX, w: el.rail.getBoundingClientRect().width, moved: false, onTab: !!e.target.closest('.side-tab') };
+  e.target.setPointerCapture(e.pointerId);
+});
+resizer.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved) { if (Math.abs(dx) < 4) return; drag.moved = true; resizer.classList.add('active'); el.app.classList.add('dragging'); }
+  const w = drag.w + dx;
+  if (w < RAIL.snap) el.app.classList.remove('expanded');
+  else { el.app.classList.add('expanded'); setRailWidth(w, false); }
+});
+function endDrag() {
+  if (!drag) return;
+  const d = drag; drag = null; lastPointerAction = Date.now();
+  if (!d.moved) { if (d.onTab) toggleSidebar(); return; }
+  resizer.classList.remove('active'); el.app.classList.remove('dragging');
+  const on = el.app.classList.contains('expanded');
+  save(KEYS.sidebar, on);
+  if (on) save(KEYS.sidebarW, railW);
+  else setRailWidth(+load(KEYS.sidebarW, railW) || railW, false);   // snapped shut: reopen at the last expanded width
+  setExpanded(on);
+}
+resizer.addEventListener('pointerup', endDrag);
+resizer.addEventListener('pointercancel', () => { if (drag?.moved) { resizer.classList.remove('active'); el.app.classList.remove('dragging'); } drag = null; });
+sideTab.addEventListener('keydown', e => {
+  if (isMobile()) return;
+  const on = el.app.classList.contains('expanded'), step = e.shiftKey ? 48 : 16;
+  const act = { ArrowRight: () => on ? setRailWidth(railW + step) : setExpanded(true),
+                ArrowLeft:  () => { if (!on) return; railW - step < RAIL.min ? setExpanded(false) : setRailWidth(railW - step); },
+                Home: () => setExpanded(false), End: () => { setExpanded(true); setRailWidth(railMax()); } }[e.key];
+  if (act) { e.preventDefault(); act(); }
+});
+window.addEventListener('resize', () => { if (railW > railMax()) setRailWidth(railMax(), false); });
+
+/* ---- mobile: swipe from the left edge to open, swipe left to close (drawer follows the finger) ---- */
+let swipe = null;
+document.addEventListener('touchstart', e => {
+  if (!isMobile() || $('.overlay.open') || e.touches.length !== 1) return;
+  const t = e.touches[0], open = el.app.classList.contains('expanded');
+  if (!open && t.clientX > 28) return;
+  swipe = { x: t.clientX, y: t.clientY, t: Date.now(), open, active: false, p: open ? 1 : 0 };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!swipe) return;
+  const t = e.touches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  if (!swipe.active) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }      // vertical scroll — leave it alone
+    swipe.active = true; el.app.classList.add('swiping');
+    el.backdrop.style.visibility = 'visible';
+  }
+  const w = el.rail.offsetWidth, pos = Math.max(-w, Math.min(0, (swipe.open ? 0 : -w) + dx));
+  swipe.p = 1 + pos / w;
+  el.rail.style.transform = `translateX(${pos}px)`; el.backdrop.style.opacity = swipe.p.toFixed(3); resizer.style.left = (w + pos) + 'px';
+}, { passive: true });
+function endSwipe() {
+  if (!swipe) return;
+  if (swipe.active) {
+    const dt = Math.max(1, Date.now() - swipe.t), v = (swipe.p - (swipe.open ? 1 : 0)) / dt * 1000;   // progress per second
+    const open = Math.abs(v) > 1.2 ? v > 0 : swipe.p > 0.5;
+    el.rail.style.transform = ''; el.backdrop.style.opacity = ''; el.backdrop.style.visibility = ''; resizer.style.left = '';
+    el.app.classList.remove('swiping');
+    setExpanded(open);
+  }
+  swipe = null;
+}
+document.addEventListener('touchend', endSwipe); document.addEventListener('touchcancel', endSwipe);
+
+$('#expandBtn').addEventListener('click', () => setExpanded(true));
+$('#collapseBtn').addEventListener('click', () => setExpanded(false));
+$('#menuBtn').addEventListener('click', () => setExpanded(!el.app.classList.contains('expanded')));
+el.backdrop.addEventListener('click', () => setExpanded(false));
+$('#newChatBtn').addEventListener('click', newChat);
+$('#logoBtn').addEventListener('click', e => { e.preventDefault(); newChat(); });
+$$('.tab').forEach(t => t.addEventListener('click', () => setMode(t.dataset.mode)));
+
+/* ---- user menu ---- */
+const userMenuToggle = (on) => { el.userMenu.classList.toggle('open', on ?? !el.userMenu.classList.contains('open')); };
+$('#userBtn').addEventListener('click', e => { e.stopPropagation(); userMenuToggle(); });
+document.addEventListener('click', e => { if (!e.target.closest('#userMenu')) userMenuToggle(false); });
+$('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+$('#menuProfile').addEventListener('click', () => { userMenuToggle(false); openProfile(); });
+$('#logoutBtn').addEventListener('click', logout);
+$('#menuAbout').addEventListener('click', () => { userMenuToggle(false); openOverlay('#aboutOverlay'); });
+$('#clearBtn').addEventListener('click', () => {
+  userMenuToggle(false);
+  if (!state.chats.length) return toast('Nothing to clear');
+  if (!confirm('Delete all your chats? They will be removed from your account on every device. This cannot be undone.')) return;
+  state.chats = []; cacheChats(); newChat();
+  sb.from('chats').delete().eq('user_id', state.user.id).then(({ error }) => toast(error ? "Couldn't clear chats from your account" : 'Chats cleared'));
+});
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t; save(KEYS.theme, t);
+  $('meta[name=theme-color]').content = t === 'dark' ? '#0a100d' : '#f6faf8';
+  el.themeLabel.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+  $('#themeBtn use').setAttribute('href', t === 'dark' ? '#i-sun' : '#i-moon');
+}
+
+function renderUser() {
+  const u = state.user;
+  const name = (u.name || '').trim() || (u.email || 'Student').split('@')[0];
+  const ini = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  if (u.avatar) el.avatar.innerHTML = `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`; else el.avatar.textContent = ini;
+  el.userName.textContent = name.split(/\s+/)[0];
+  el.userSub.textContent = u.curriculum && u.curriculum !== 'Not sure / more than one' ? u.curriculum + ' · Pulse beta' : 'Pulse beta';
+  el.menuWho.textContent = u.email || name;
+  $('#profileBtnTxt').textContent = !u.curriculum ? 'Set curriculum' : u.curriculum === 'Not sure / more than one' ? 'Mixed curricula' : u.curriculum;
+}
+function openProfile() {
+  $('#pfName').value = state.user.name || ''; $('#pfEmail').value = state.user.email || ''; $('#pfCurr').value = state.user.curriculum || '';
+  $$('#profileForm .field').forEach(f => f.classList.remove('bad'));
+  openOverlay('#profileOverlay'); setTimeout(() => $('#pfName').focus(), 30);
+}
+async function logout() {
+  userMenuToggle(false);
+  try { localStorage.removeItem(KEYS.chats); await sb.auth.signOut(); } catch (e) { console.warn(e); }
+  toAuth();
+}
+
+/* ============================================================
+   8.  Overlays: picker (search / papers), profile, about
+   ============================================================ */
+let pickerItems = [], pickerFocus = 0, pickerRender = null;
+function openOverlay(sel) { closeOverlays(); $(sel).classList.add('open'); }
+function closeOverlays() { $$('.overlay.open').forEach(o => o.classList.remove('open')); }
+$$('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOverlays(); }));
+
+function openPicker({ title, placeholder, items, render, onPick, empty, filters }) {
+  el.pickerTitle.textContent = title; el.pickerInput.placeholder = placeholder; el.pickerInput.value = '';
+  const fbar = $('#pickerFilters'); let active = filters ? filters[0].id : null;
+  fbar.hidden = !filters; fbar.innerHTML = '';
+  (filters || []).forEach(f => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = f.id;
+    b.innerHTML = `${esc(f.label)}<span class="cnt">${items.filter(f.test).length}</span>`;
+    b.addEventListener('click', () => { active = f.id; pickerRender(el.pickerInput.value); el.pickerInput.focus(); });
+    fbar.appendChild(b);
+  });
+  pickerRender = q => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);          // every word must match, in any order
+    const flt = filters ? filters.find(f => f.id === active).test : () => true;
+    const hit = (text, w) => w.length > 3 ? text.includes(w)                                          // short words ("PE", "kis", "p1") must start a word, not sit inside "paper"
+      : new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(text);
+    pickerItems = items.filter(it => flt(it) && words.every(w => hit(it.search, w))).slice(0, 80);
+    pickerFocus = 0;
+    $$('button', fbar).forEach(b => b.classList.toggle('on', b.dataset.id === active));
+    el.pickerList.innerHTML = pickerItems.length ? '' : `<div class="empty">${empty}</div>`;
+    pickerItems.forEach((it, i) => {
+      const b = document.createElement('div'); b.className = 'pick' + (i === 0 ? ' focus' : ''); b.setAttribute('role', 'button'); b.tabIndex = -1;
+      b.innerHTML = render(it); b.addEventListener('click', e => { if (e.target.closest('a')) return; closeOverlays(); onPick(it); });
+      el.pickerList.appendChild(b);
+    });
+  };
+  el.pickerInput.oninput = () => pickerRender(el.pickerInput.value);
+  el.pickerInput.onkeydown = e => {
+    const n = pickerItems.length; if (!n) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); pickerFocus = (pickerFocus + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+      $$('.pick', el.pickerList).forEach((p, i) => { p.classList.toggle('focus', i === pickerFocus); if (i === pickerFocus) p.scrollIntoView({ block: 'nearest' }); });
+    }
+    if (e.key === 'Enter') { e.preventDefault(); closeOverlays(); onPick(pickerItems[pickerFocus]); }
+  };
+  pickerRender(''); openOverlay('#pickerOverlay'); setTimeout(() => el.pickerInput.focus(), 20);
+}
+
+/* ============================================================
+   Paper room — pages of a library paper beside the chat; answers go item by item
+   ============================================================ */
+const pv = { page: 1, zoom: 1, tab: 'paper' };
+let paneOn = true;                                                   // desktop: student can hide the pane; remembered for the session
+const isNarrow = () => matchMedia('(max-width: 980px)').matches;
+const chatPaper = () => activeChat()?.paper || null;
+const itemWord = p => (p && p.board === 'UNEB' && p.level === 'UCE' && (p.year || 0) >= 2024) ? 'Item' : 'Question';   // new-curriculum UNEB papers say "Item"
+const pageImg = (paper, n) => new URL(`../papers/pages/${paper.slug}/p${n}.jpg`, location.href).href;
+const paperRef = lib => ({ title: lib.title, sub: lib.sub, code: lib.code, url: lib.url, pages: lib.pages || 0, slug: lib.file.replace(/^.*\//, '').replace(/\.pdf$/i, ''), board: lib.board, level: lib.level, year: lib.year, subject: lib.subject, session: lib.session });
+const nextItemHint = (q, paper = chatPaper()) => { const m = /^(\d+)$/.exec(q || ''); const ex = m ? String(+m[1] + 1) : '1(a)'; return isMobile() ? (m ? `${itemWord(paper)} ${ex}` : itemWord(paper)) : `e.g. ${ex}`; };   // phones hide the label, so the hint carries the word
+
+function openPaper(lib) {
+  if (state.streaming) stop();
+  const paper = paperRef(lib), word = itemWord(paper).toLowerCase();
+  const chat = { id: uid(), title: `${paper.title} · ${paper.session || ''}`.trim(), createdAt: Date.now(), updatedAt: Date.now(), mode: state.mode, paper, messages: [] };
+  chat.messages.push({ id: uid(), role: 'assistant', local: true, ts: Date.now(), content:
+    `**${paper.title}** is open — ${paper.sub}.\n\nWork through it like a sitting: read an ${word} on the page, put its number in the **${itemWord(paper)}** box, write your answer and send. ` +
+    `I'll mark each one and keep the list under **Answers**. You can also just ask about anything on the page — say *"explain ${word} 2"* or *"what does this diagram show?"*` });
+  state.chats.unshift(chat); state.activeId = chat.id;
+  pv.page = 1; pv.zoom = 1; pv.tab = 'paper'; paneOn = true;
+  openChat(chat.id); persistChat(chat);
+  if (isNarrow()) el.ppane.classList.add('open');                    // phones: show the paper first, the strip brings it back later
+}
+
+function syncPaperUI() {
+  const paper = chatPaper();
+  el.app.classList.toggle('paper', !!paper);
+  el.app.classList.toggle('pane-on', !!paper && paneOn);
+  if (!paper) { el.ppane.classList.remove('open'); return; }
+  $('#qLabel').textContent = itemWord(paper);
+  el.qField.placeholder = nextItemHint([...activeChat().messages].reverse().find(m => m.q)?.q);
+  renderPane();
+}
+
+function renderPane() {
+  const paper = chatPaper(); if (!paper) return;
+  const n = Math.max(1, paper.pages || 1);
+  pv.page = Math.min(Math.max(1, pv.page), n);
+  $('#ppTitle').textContent = paper.title; $('#ppSub').textContent = paper.sub; $('#ppPdf').href = paper.url;
+  const src = pageImg(paper, pv.page);
+  if (el.pimg.getAttribute('src') !== src) { el.pimg.src = src; $('#pview').scrollTop = 0; }
+  el.pimg.style.setProperty('--z', pv.zoom); el.pimg.classList.toggle('zoomed', pv.zoom > 1);
+  $('#ppPage').textContent = `Page ${pv.page} of ${n}`;
+  $('#ppPrev').disabled = pv.page <= 1; $('#ppNext').disabled = pv.page >= n;
+  $('#pstripBtn b').textContent = paper.title; $('#pstripBtn small').textContent = `${paper.code} · page ${pv.page} of ${n}`;
+  el.ppane.classList.toggle('answers-tab', pv.tab === 'answers');
+  $$('.ptabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === pv.tab));
+  if (pv.page < n) { const pre = new Image(); pre.src = pageImg(paper, pv.page + 1); }   // next page loads while they read
+  renderAnswers();
+}
+
+function renderAnswers() {
+  const chat = activeChat(), box = $('#answers'); if (!chat || !chat.paper) return;
+  const rows = [];
+  chat.messages.forEach((m, i) => {
+    if (m.role !== 'user' || !m.q) return;
+    const reply = chat.messages.slice(i + 1).find(x => x.role === 'assistant');
+    rows.push({ m, done: !!(reply && reply.content && !reply.pending && !reply.error) });
+  });
+  $('#ansCount').textContent = rows.length || '';
+  const word = itemWord(chat.paper).toLowerCase();
+  box.innerHTML = rows.length ? '' : `<div class="empty-ans">No answers yet.<br>Put an ${word} number in the <b>${itemWord(chat.paper)}</b> box, type your answer and send — each one is listed here with its marking.</div>`;
+  rows.forEach(({ m, done }) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ans';
+    b.innerHTML = `<span class="q">${esc(m.q)}</span><span class="at"><b>${esc(m.text || '')}</b><small>Page ${m.page || '?'}${done ? ' · marked' : ' · waiting for marking'}</small></span><span class="st ${done ? 'ok' : ''}">${done ? 'Marked' : '…'}</span>`;
+    b.addEventListener('click', () => {
+      if (m.page) { pv.page = m.page; }
+      pv.tab = 'paper'; renderPane();
+      const node = el.threadInner.querySelector(`[data-id="${m.id}"]`); if (node) node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      if (isNarrow()) el.ppane.classList.remove('open');
+    });
+    box.appendChild(b);
+  });
+}
+
+function pageTo(n) { const p = chatPaper(); if (!p) return; const max = Math.max(1, p.pages || 1); if (n < 1 || n > max) return; pv.page = n; renderPane(); }
+$('#ppPrev').addEventListener('click', () => pageTo(pv.page - 1));
+$('#ppNext').addEventListener('click', () => pageTo(pv.page + 1));
+$('#ppZoom').addEventListener('click', () => { pv.zoom = pv.zoom >= 2 ? 1 : pv.zoom + .5; renderPane(); });
+el.pimg.addEventListener('dblclick', () => { pv.zoom = pv.zoom > 1 ? 1 : 2; renderPane(); });
+$$('.ptabs button').forEach(b => b.addEventListener('click', () => { pv.tab = b.dataset.tab; renderPane(); }));
+$('#ppClose').addEventListener('click', () => { if (isNarrow()) el.ppane.classList.remove('open'); else { paneOn = false; syncPaperUI(); } el.input.focus(); });
+$('#pstripBtn').addEventListener('click', () => { if (isNarrow()) el.ppane.classList.add('open'); else { paneOn = true; syncPaperUI(); } });
+el.qField.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.input.focus(); } });
+document.addEventListener('keydown', e => {                           // ← → turn pages when nothing is being typed
+  if (!chatPaper() || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') pageTo(pv.page - 1); else if (e.key === 'ArrowRight') pageTo(pv.page + 1);
+});
+(() => {                                                              // swipe between pages on touch screens (when not zoomed)
+  let x0 = null, y0 = null;
+  $('#pview').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  $('#pview').addEventListener('touchend', e => {
+    if (x0 == null || pv.zoom > 1) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) pageTo(pv.page + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+window.addEventListener('resize', () => { if (chatPaper()) syncPaperUI(); });
+
+function openSearch() {
+  const items = [...state.chats].sort((a, b) => b.updatedAt - a.updatedAt).map(c => ({
+    id: c.id, title: c.title || 'New chat',
+    snippet: (c.messages.find(m => m.role === 'assistant' && m.content)?.content || '').replace(/[*_`#>\n]+/g, ' ').slice(0, 90),
+    when: groupLabel(c.updatedAt),
+    search: (c.title + ' ' + c.messages.map(m => m.content).join(' ')).toLowerCase(),
+  }));
+  openPicker({
+    title: 'Search chats', placeholder: 'Search chats…', items, empty: state.chats.length ? 'No chats match that.' : 'No chats yet — start one and it will show up here.',
+    render: it => `<svg class="icon"><use href="#i-chat"/></svg><span class="pt"><b>${esc(it.title)}</b><small>${esc(it.snippet || it.when)}</small></span><span class="badge">${esc(it.when)}</span>`,
+    onPick: it => openChat(it.id),
+  });
+}
+
+function openPapers() {
+  const items = PAPERS.map(p => ({ ...p, search: (p.b + ' ' + p.t + ' ' + p.s + ' ' + (p.lib ? p.lib.year + ' ' + p.lib.curriculum + ' ' + (p.lib.alias || '') + ' ' + p.lib.paper.replace(/paper\s*/i, 'p') : '')).toLowerCase() }));
+  const boards = [...new Set(PAPERS.map(p => p.b))];
+  openPicker({
+    title: 'Past papers', placeholder: 'Search papers — subject, code, year…', items, empty: 'No papers match that.',
+    filters: [{ id: 'all', label: 'All', test: () => true }, ...boards.map(b => ({ id: b, label: b, test: p => p.b === b }))],
+    render: p => `<svg class="icon"><use href="#i-file"/></svg><span class="pt"><b>${esc(p.t)}</b><small>${esc(p.s)}</small></span>` +
+      (p.lib ? `<a class="pdf" href="${esc(p.lib.url)}" target="_blank" rel="noopener" title="Open the PDF in a new tab">PDF</a>` : '') + `<span class="badge">${esc(p.b)}</span>`,
+    onPick: p => { if (p.lib) { openPaper(p.lib); return; } if (activeChat()) newChat(); setTag('paper'); el.input.value = `${p.t} · ${p.s}`; autosize(); updateSend(); el.input.focus(); },
+  });
+}
+$('#searchBtn').addEventListener('click', openSearch);
+$('#papersBtn').addEventListener('click', openPapers);
+$('#profileBtn').addEventListener('click', openProfile);
+$('#aboutBtn').addEventListener('click', () => openOverlay('#aboutOverlay'));
+
+/* ---- profile form → public.profiles ---- */
+$('#profileForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#pfName').value.trim(), curr = $('#pfCurr').value;
+  $('#fName').classList.toggle('bad', name.length < 2); $('#fCurr').classList.toggle('bad', !curr);
+  if (name.length < 2 || !curr) return;
+  const btn = $('#pfSave'); btn.disabled = true; btn.textContent = 'Saving…';
+  const { error } = await sb.from('profiles').upsert({ id: state.user.id, name, curriculum: curr });
+  btn.disabled = false; btn.textContent = 'Save changes';
+  if (error) { console.warn(error); return toast("Couldn't save your profile — try again"); }
+  state.user.name = name; state.user.curriculum = curr; renderUser(); closeOverlays(); toast('Profile saved');
+});
+
+/* ============================================================
+   9.  Keyboard, toasts, helpers
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (e.key === 'Escape') { if ($('.overlay.open')) closeOverlays(); else if (el.userMenu.classList.contains('open')) userMenuToggle(false); else if (isMobile() && el.app.classList.contains('expanded')) setExpanded(false); return; }
+  if (mod && e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); newChat(); }
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+  // start typing anywhere (with nothing interactive focused) → focus composer
+  const a = document.activeElement;
+  const idle = !a || a === document.body || !a.matches('button, a, input, textarea, select, summary, [tabindex], [contenteditable]');
+  if (!mod && !e.altKey && e.key.length === 1 && idle && !$('.overlay.open')) el.input.focus();
+});
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .25s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 260); }, 2200);
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+/* tiny, safe markdown: paragraphs, **bold**, *em*, `code`, ``` blocks, lists, #### headings */
+function md(src) {
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+  const out = []; let list = null, para = [], inCode = false, code = [];
+  const flushPara = () => { if (para.length) { out.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; } };
+  const flushList = () => { if (list) { out.push(`<${list.type}>` + list.items.map(i => '<li>' + inline(i) + '</li>').join('') + `</${list.type}>`); list = null; } };
+  for (const raw of String(src).split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    if (line.startsWith('```')) { if (inCode) { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = []; inCode = false; } else { flushPara(); flushList(); inCode = true; } continue; }
+    if (inCode) { code.push(raw); continue; }
+    let m;
+    if ((m = line.match(/^#{1,4}\s+(.*)/))) { flushPara(); flushList(); out.push(`<h4>${inline(m[1])}</h4>`); continue; }
+    if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { flushPara(); if (!list || list.type !== 'ul') { flushList(); list = { type: 'ul', items: [] }; } list.items.push(m[1]); continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { flushPara(); if (!list || list.type !== 'ol') { flushList(); list = { type: 'ol', items: [] }; } list.items.push(m[1]); continue; }
+    if (!line.trim()) { flushPara(); flushList(); continue; }
+    flushList(); para.push(line);
+  }
+  if (inCode) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+  flushPara(); flushList();
+  return out.join('');
+}
+
+/* ============================================================
+   10.  Demo brain — simulated, study-flavoured replies.
+        Delete this whole section once streamReply() is live.
+   ============================================================ */
+const sleep = (ms, signal) => new Promise(r => { const t = setTimeout(r, ms); signal?.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true }); });
+
+async function* demoStream(messages, { think, signal }) {
+  const last = [...messages].reverse().find(m => m.role === 'user');
+  const text = demoReply(last?.content || '');
+  await sleep(think ? 1600 : 450, signal);
+  for (const w of text.split(/(?<=\s)/)) {
+    if (signal?.aborted) return;
+    yield w;
+    await sleep(14 + Math.random() * 34, signal);
+  }
+}
+
+const BANK = {
+  biology:   { name: 'Biology',   qs: ['State **two** differences between osmosis and diffusion. *(2 marks)*', 'Name the organelle where aerobic respiration takes place and write the **word equation** for the process. *(3 marks)*', 'A plant cell is placed in distilled water. Describe and explain what happens to it. *(4 marks)*'] },
+  chemistry: { name: 'Chemistry', qs: ['Define a **mixture** and give two everyday examples. *(3 marks)*', 'Balance the equation: Mg + O₂ → MgO. *(2 marks)*', 'Explain why sodium chloride conducts electricity when molten but **not** when solid. *(4 marks)*'] },
+  physics:   { name: 'Physics',   qs: ['A car accelerates from rest to 20 m/s in 8 s. Calculate its acceleration. *(2 marks)*', 'State the **principle of moments**. *(2 marks)*', 'Explain, with a ray diagram described in words, why a convex lens can be used as a magnifying glass. *(4 marks)*'] },
+  maths:     { name: 'Mathematics', qs: ['Simplify: 3(x + 4) − 2(x − 1). *(2 marks)*', 'A bag holds 5 red and 3 blue balls. One is picked at random. Find the probability that it is **blue**. *(2 marks)*', 'Solve for x: 2x² − 8 = 0. *(3 marks)*'] },
+  english:   { name: 'English',   qs: ['Rewrite in reported speech: *"I will finish the work tomorrow,"* she said. *(2 marks)*', 'Give the plural of **crisis** and use it in a sentence of your own. *(2 marks)*', 'Join into one sentence using *although*: *It rained heavily. The match went on.* *(2 marks)*'] },
+  generic:   { name: 'this paper', qs: ['Define the key term in this topic in **one sentence**. *(2 marks)*', 'Give one real-life example and explain how the idea applies to it. *(3 marks)*', 'State one common misconception about the topic and correct it. *(3 marks)*'] },
+};
+function detectSubject(t) {
+  if (/biolog|osmosis|photosynth|cell|enzyme|respiration/.test(t)) return BANK.biology;
+  if (/chem|mole|acid|bond|periodic|reaction/.test(t)) return BANK.chemistry;
+  if (/physic|force|velocity|circuit|energy|wave|lens/.test(t)) return BANK.physics;
+  if (/math|algebra|fraction|equation|probab|geometry|calculus|integrat|trigonom/.test(t)) return BANK.maths;
+  if (/english|essay|grammar|comprehension|literature/.test(t)) return BANK.english;
+  return BANK.generic;
+}
+function demoReply(content) {
+  const t = content.toLowerCase();
+  const tagged = content.match(/^(Past paper|Explain|Revision plan):\s*/);
+  const body = tagged ? content.slice(tagged[0].length) : content;
+  const intent = tagged ? { 'Past paper': 'paper', 'Explain': 'explain', 'Revision plan': 'plan' }[tagged[1]]
+    : /past paper|practi[sc]e|quiz|exam|test me|questions/.test(t) ? 'paper'
+    : /\bplan\b|timetable|schedule|revision week|revise for/.test(t) ? 'plan'
+    : /explain|what is|what are|how does|how do|why |define|difference between/.test(t) ? 'explain'
+    : 'chat';
+  const subj = detectSubject(t);
+  const topic = body.replace(/\[attached:[^\]]*\]/i, '').trim();
+  const cleaned = topic
+    .replace(/^(please\s+)?(can you\s+|could you\s+|pls\s+)?(explain|describe|teach me|tell me about|what is|what are|what's|how does|how do|why does|why do|why is|define|help me (?:with|understand))\s+/i, '')
+    .replace(/^(the|a|an)\s+/i, '').replace(/[?.!\s]+$/, '').trim() || topic;
+
+  const room = content.match(/\[Paper: (.+?) — (.+?)\.(?: (Item|Question) (\S+?)\.)? Page (\d+) of (\S+?)\. Page image: \S+\. PDF: \S+\]/);
+  if (room) {
+    const [, title, , word, q, page, total] = room;
+    const answer = body.replace(/\[Paper:[\s\S]*$/, '').replace(/^(Item|Question) \S+:\s*/, '').trim();
+    if (!q) {
+      return `You're on **page ${page} of ${total}** of ${title}. In demo mode I can't read the scanned page yet — once an AI is connected it will see this exact page and answer from it.\n\n` +
+        `Meanwhile: put the item number in the **Item** box with your answer and I'll mark its structure, or tell me the topic the item is about and I'll explain it in your syllabus's terms.`;
+    }
+    const words = answer.split(/\s+/).filter(Boolean).length, sentences = (answer.match(/[.!?](\s|$)/g) || []).length || (answer ? 1 : 0);
+    const hasBecause = /\b(because|therefore|so that|leads to|results in|due to|hence|as a result)\b/i.test(answer), hasScenario = /\b(alice|she|he|they|the (farmer|student|school|community|family|company)|data|table|graph|diagram)\b/i.test(answer);
+    return `**${word} ${q} · page ${page} of ${total}**\n\n` +
+      `*Demo mode — I'm marking the form of your answer. When an AI is connected it reads ${word.toLowerCase()} ${q} from the page image and marks against the real scheme, with marks out of the item total.*\n\n` +
+      `**What's working**\n` +
+      `- ${words} words in ${sentences} sentence${sentences === 1 ? '' : 's'} — ${words < 25 ? 'short for a scenario item; most want three or four developed points' : words > 160 ? 'plenty of material; make sure every sentence earns something' : 'a sensible length for one item'}.\n` +
+      `- ${hasBecause ? 'You explain cause and effect ("because", "leads to") — that is what *explain* items reward.' : 'You state points but rarely link them with *because / so / leads to* — add the reasoning and most of the missing marks appear.'}\n\n` +
+      `**To gain the next mark**\n` +
+      `- ${hasScenario ? 'Keep tying each point to the scenario on the page — markers reward application, not recall.' : 'Tie each point to the scenario on the page (the person, data or situation the item describes) — new-curriculum items mark application, not recall.'}\n` +
+      `- Use the subject's own terms, and give one concrete example or value where you can.\n` +
+      `- Finish with a one-line conclusion or recommendation — many items keep a mark for it.\n\n` +
+      `Send the next ${word.toLowerCase()} when you're ready, say *"model answer"* for a full-mark version, or *"explain ${word.toLowerCase()} ${q}"* if you want the idea first.`;
+  }
+  const onFile = content.match(/\[Paper: (.+?) — (.+?)\. PDF: \S+\]/);
+  if (onFile) {
+    return `I've got **${onFile[1]}** open — the real ${onFile[2].split(' · ')[1] || ''} paper (${onFile[2]}). Open the PDF above and we'll work through it together.\n\n` +
+      `- Tell me a question number (e.g. *"question 3"*) and I'll explain what the examiner wants before you attempt it.\n` +
+      `- Send your answer to any question and I'll mark it against the scheme.\n` +
+      `- Say *"full paper"* and I'll start the clock for a timed sitting.\n\nWhere would you like to start?`;
+  }
+  if (intent === 'paper') {
+    const name = topic && topic.length < 70 ? topic : `a mixed ${subj.name} set`;
+    return `Let's warm up with **${name}**. Three exam-style questions — answer one at a time and I'll mark each against the scheme you'd actually be graded on.\n\n` +
+      subj.qs.map((q, i) => `**Question ${i + 1}**\n${q}`).join('\n\n') +
+      `\n\nSend your answer to Question 1 when you're ready. If you'd rather sit the full timed paper, say *"full paper"* and I'll start the clock.`;
+  }
+  if (intent === 'explain') {
+    const tp = cleaned || 'that topic';
+    return `**${tp.charAt(0).toUpperCase() + tp.slice(1)}** — in three layers, so it sticks.\n\n` +
+      `#### 1. The plain idea\nStrip the jargon and there is one core relationship here. Say it in your own words first; the technical terms are just labels for the parts of that sentence.\n\n` +
+      `#### 2. The exam definition\nExaminers want the precise wording, the **units or conditions**, and one correctly labelled example. Those are usually three separate marks.\n\n` +
+      `#### 3. A worked example\n1. Start from what the question gives you.\n2. Write the rule before you substitute anything.\n3. Check the answer makes sense in context — direction, size, units.\n\n` +
+      `**Quick check:** in one sentence, how would you explain *${tp}* to a classmate a year below you? Send it over and I'll tighten it.`;
+  }
+  if (intent === 'plan') {
+    const h = (t.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)/) || [])[1] || '2';
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const blocks = ['Past-paper questions · timed', 'Topic notes → flash cards', 'Spaced-repetition review', 'Mark & correct last paper', 'Weak-topic deep dive', 'Mixed mock · half paper', 'Light review + rest'];
+    return `Here's a week built around **${h} hours a day**, with the hard thinking early and lighter recall later.\n\n` +
+      days.map((d, i) => `- **${d}** — ${blocks[i]}${i === 6 ? '' : ` · ${h}h`}`).join('\n') +
+      `\n\nRules of thumb: never two heavy sessions back-to-back, every topic comes back within three days, and Sunday stays light so the week is sustainable.\n\nTell me which exams and dates you're working towards and I'll slot the actual papers in.`;
+  }
+  return `Happy to help with that. To pitch it at the right level, tell me your curriculum and class — for example *UCE S4*, *IGCSE Extended* or *IB DP1*.\n\nMeanwhile, here's how I'd approach **"${topic.slice(0, 80)}"**:\n- Pin down exactly what is being asked (command word, marks, context).\n- Recall the rule or definition *before* looking at the numbers or the passage.\n- Answer in the examiner's structure, then check units, spelling of key terms and sense.\n\nWant me to turn this into a practice question?`;
+}
+
+/* ============================================================
+   11.  Boot
+   ============================================================ */
+setTheme(load(KEYS.theme, 'dark'));
+setRailWidth(railW, false);
+if (!isMobile() && load(KEYS.sidebar, false)) setExpanded(true);
+el.disclaimer.textContent = DEMO ? 'Demo mode — replies are simulated until you connect an API in streamReply().' : 'Pulse can make mistakes. Check important info.';
+el.homeNote.textContent = DEMO ? 'Demo mode · replies are simulated' : '';
+renderHome(); renderChatList(); renderUser(); autosize(); updateSend();
+document.documentElement.classList.remove('booting'); $('#splash')?.remove();
+loadProfile(); loadChats();                       // cached chats show instantly; the account copy replaces them when it arrives
+// Hand-off from the landing page: /app/?q=your+question&tag=paper|explain|plan
+const params = new URLSearchParams(location.search), q0 = params.get('q'), tag0 = params.get('tag');
+if (q0 || tag0) {
+  history.replaceState(null, '', location.pathname);
+  if (tag0 && TAGS[tag0]) setTag(tag0);
+  if (q0) { el.input.value = q0; autosize(); updateSend(); setTimeout(send, 400); }
+}
+if (!isMobile()) el.input.focus();
+})();
+</script>
+</body>
+</html>

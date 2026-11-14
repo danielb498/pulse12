@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — Three curricula. One heartbeat.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161511'/%3E%3Cpath d='M4 18h6l3-10 5 20 4-12 2 4h5' fill='none' stroke='%2335D99C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+/* ============ Tokens ============ */
+:root{
+  --ink:#161511; --ink2:#12110D;
+  --paper:#F4F1E9; --paper2:#ECE9DF; --tint:#FBFAF6;
+  --ivory:#F4F1E9;
+  --pulse:#35D99C;          /* bright monitor green — dark backgrounds */
+  --pd:#0F8F66;             /* deep green — light backgrounds & text */
+  --pd-soft:rgba(15,143,102,.09);
+  --line-l:rgba(22,21,17,.13);
+  --line-d:rgba(244,241,233,.16);
+  --red:#E5484D;
+  --fd:'Clash Display',sans-serif;
+  --fb:'General Sans','Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.6 var(--fb);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+::selection{background:var(--pulse);color:#0C0B09}
+:focus-visible{outline:2px solid var(--pulse);outline-offset:3px;border-radius:4px}
+img,svg{display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.container{width:min(1180px,92vw);margin-inline:auto}
+section{scroll-margin-top:84px}
+
+/* ============ Reveal ============ */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ============ Buttons ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 24px;border-radius:13px;font:600 15px var(--fb);border:1px solid transparent;cursor:pointer;transition:transform .25s,background .25s,border-color .25s,color .25s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn svg{width:17px;height:17px}
+.btn-iv{background:var(--ivory);color:#14130F}
+.btn-iv:hover{background:var(--pulse);color:#0C0B09}
+.btn-gh{border-color:rgba(244,241,233,.32);color:var(--ivory);background:transparent}
+.btn-gh:hover{border-color:var(--pulse);color:var(--pulse)}
+.btn-green{background:var(--pulse);color:#0C0B09;font-weight:700}
+.btn-green:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-sm{height:40px;padding:0 18px;font-size:14px;border-radius:11px}
+
+/* ============ Header ============ */
+header{position:fixed;inset:0 0 auto 0;z-index:80;height:72px;transition:background .35s,box-shadow .35s}
+header .nav-in{height:72px;display:flex;align-items:center;gap:34px}
+header.scrolled{background:rgba(18,17,14,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px rgba(0,0,0,.28)}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ivory)}
+.brand b{font:700 21px var(--fd);letter-spacing:-.01em}
+.beta{font:600 10px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--pulse);border:1px solid rgba(53,217,156,.45);padding:3px 8px;border-radius:99px;margin-left:2px}
+.links{display:flex;gap:30px;margin-left:auto}
+.links a{font:500 14.5px var(--fb);color:rgba(244,241,233,.78);transition:color .25s}
+.links a:hover{color:var(--ivory)}
+.nav-cta{display:flex;align-items:center;gap:14px}
+#burger{display:none;width:42px;height:42px;border:1px solid rgba(244,241,233,.28);border-radius:11px;background:none;cursor:pointer;align-items:center;justify-content:center;color:var(--ivory)}
+#burger svg{width:19px;height:19px}
+#burger .ic-x{display:none}
+.m-menu{display:none;position:fixed;top:72px;left:0;right:0;background:var(--ink);border-bottom:1px solid var(--line-d);padding:10px 6vw 30px;transform:translateY(-110%);transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:70;pointer-events:none}
+header.open .m-menu{transform:none;pointer-events:auto}
+.m-menu a{display:block;padding:17px 0;border-bottom:1px solid rgba(244,241,233,.1);font:600 21px var(--fd);color:var(--ivory)}
+.m-menu .btn{width:100%;margin-top:22px}
+
+/* ============ Hero ============ */
+.hero{background:var(--ink);color:var(--ivory);padding:150px 0 0}
+.eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font:600 12px var(--fb);letter-spacing:.17em;text-transform:uppercase;color:rgba(244,241,233,.65)}
+.live-dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--pulse);flex:none}
+.live-dot::after{content:"";position:absolute;inset:-5px;border:1px solid var(--pulse);border-radius:50%;animation:ping 2.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.45);opacity:.9}70%,100%{transform:scale(1.5);opacity:0}}
+.hero-grid{display:grid;grid-template-columns:1.35fr .68fr;gap:clamp(44px,5vw,76px);align-items:start;margin-top:clamp(30px,4vw,52px)}
+h1{font:600 clamp(2.7rem,6.2vw,4.9rem)/1.03 var(--fd);letter-spacing:-.02em;margin:26px 0 24px}
+h1 .beat{color:var(--pulse)}
+.hero .lede{font-size:17.5px;line-height:1.65;color:rgba(244,241,233,.78);max-width:56ch}
+.hero-btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.micro{display:flex;align-items:center;gap:9px;margin-top:20px;font-size:13px;color:rgba(244,241,233,.62)}
+.micro svg{width:15px;height:15px;color:var(--pulse);flex:none}
+/* coverage panel */
+.cover{border:1px solid var(--line-d);border-radius:18px;background:rgba(255,255,255,.025)}
+.cover-h{padding:16px 24px 12px;font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase;color:rgba(244,241,233,.55)}
+.cover-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;width:100%;text-align:left;padding:19px 24px;border-top:1px solid rgba(244,241,233,.12);background:none;border-left:0;border-right:0;border-bottom:0;cursor:pointer}
+.cover-row b{display:block;font:600 18px var(--fd);color:var(--ivory);letter-spacing:-.01em}
+.cover-row small{display:block;margin-top:3px;font-size:12.5px;color:rgba(244,241,233,.58)}
+.cover-row svg{width:18px;height:18px;color:rgba(244,241,233,.45);transition:transform .3s,color .3s}
+.cover-row:hover svg{transform:translateX(5px);color:var(--pulse)}
+.cover-f{padding:15px 24px 19px;font-size:12.5px;line-height:1.55;color:rgba(244,241,233,.55);border-top:1px solid rgba(244,241,233,.12)}
+/* hero ecg */
+.hero-ecg{margin-top:clamp(38px,6vw,70px)}
+.hero-ecg svg{width:100%;height:auto;overflow:visible}
+.ecg-base{stroke:rgba(244,241,233,.13);stroke-width:1}
+.ecg-path{stroke:var(--pulse);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ecg-lbl{font:600 11px var(--fb);letter-spacing:3.2px;fill:rgba(244,241,233,.8);opacity:0;transition:opacity .9s 1.25s}
+.hero-ecg.go .ecg-lbl{opacity:1}
+#ecgDot{fill:var(--ivory);opacity:0;transition:opacity .5s}
+#ecgDot.show{opacity:1}
+/* marquee */
+.marquee{border-top:1px solid var(--line-d);margin-top:clamp(34px,5vw,60px);padding:15px 0;overflow:hidden;display:flex}
+.mq-inner{flex:none;display:flex;align-items:center;animation:mqs 60s linear infinite}
+.marquee:hover .mq-inner{animation-play-state:paused}
+@keyframes mqs{to{transform:translateX(-100%)}}
+.mq-item{font:500 12.5px var(--fb);letter-spacing:.03em;color:rgba(244,241,233,.72);white-space:nowrap}
+.mq-item em{font-style:normal;font-weight:600;color:var(--pulse);margin-right:9px}
+.mq-item::after{content:"";display:inline-block;width:5px;height:5px;background:rgba(244,241,233,.3);transform:rotate(45deg);margin:0 28px;vertical-align:middle}
+
+/* ============ Section scaffolding ============ */
+.sec{padding:clamp(88px,11vw,128px) 0}
+.sec.light{background:var(--paper)}
+.sec.tint{background:var(--paper2)}
+.sec.dark{background:var(--ink);color:var(--ivory)}
+.bt{border-top:1px solid rgba(22,21,17,.09)}
+.sec-head{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(30px,4vw,64px);align-items:end;margin-bottom:clamp(40px,5vw,60px)}
+.sec-head h2{font:600 clamp(2rem,3.7vw,3.15rem)/1.06 var(--fd);letter-spacing:-.015em;max-width:20ch}
+.sec-eb{display:flex;align-items:center;gap:12px;margin-bottom:18px;font:600 12px var(--fb);letter-spacing:.17em;text-transform:uppercase;color:rgba(22,21,17,.6)}
+.sec-eb b{color:var(--pd);font-weight:700}
+.sec-lede{font-size:16.5px;line-height:1.65;color:rgba(22,21,17,.72);border-left:2px solid var(--pd);padding-left:22px;padding-bottom:4px}
+.dark .sec-eb{color:rgba(244,241,233,.6)}
+.dark .sec-eb b{color:var(--pulse)}
+.dark .sec-lede{color:rgba(244,241,233,.78);border-color:var(--pulse)}
+
+/* ============ Explorer ============ */
+.tabs{display:flex;gap:clamp(20px,4vw,46px);border-bottom:1px solid var(--line-l);margin-bottom:34px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;cursor:pointer;text-align:left;padding:4px 2px 16px;position:relative;white-space:nowrap}
+.tab b{display:block;font:600 18px var(--fd);letter-spacing:-.01em;color:rgba(22,21,17,.5);transition:color .3s}
+.tab small{display:block;margin-top:4px;font-size:12px;color:rgba(22,21,17,.5)}
+.tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--pd);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.6,.1,.2,1)}
+.tab[aria-selected="true"] b{color:var(--ink)}
+.tab[aria-selected="true"]::after{transform:scaleX(1)}
+#explBody{transition:opacity .45s,transform .45s}
+#explBody.in{opacity:1;transform:none}
+#explBody:not(.in){opacity:0;transform:translateY(8px)}
+.trace-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:8px}
+#tabIntro{max-width:62ch;font-size:15.5px;line-height:1.6;color:rgba(22,21,17,.75)}
+.legend{display:flex;gap:22px;flex-wrap:wrap;font-size:12px;color:rgba(22,21,17,.6);align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:8px}
+.lg-ex{width:24px;height:12px;border-radius:7px;background:var(--pd)}
+.lg-op{width:24px;height:12px;border-radius:7px;border:1.4px dashed var(--pd);background:var(--paper)}
+.lg-st{width:7px;height:7px;border-radius:50%;background:rgba(22,21,17,.42);margin-right:8px}
+.trace-scroll{overflow-x:auto;padding-bottom:6px}
+.trace-in{min-width:760px;position:relative}
+.trace-svg{width:100%;height:auto;overflow:visible}
+.trace-svg text{font-family:var(--fb)}
+.trace-svg .base{stroke:rgba(22,21,17,.12);stroke-width:1}
+.trace{stroke:var(--ink);stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer;opacity:0;transition:opacity .5s}
+.node.show{opacity:1}
+.node *{pointer-events:none}
+.node .hit{pointer-events:all;fill:transparent}
+.node .name{font-size:13.5px;font-weight:600;fill:rgba(22,21,17,.85)}
+.node .sub{font-size:11px;fill:rgba(22,21,17,.5)}
+.node.sel .name,.node:focus-visible .name{fill:var(--pd)}
+.ring{fill:none;stroke:var(--pd);stroke-width:1.6;opacity:0;transition:opacity .3s}
+.node.sel .ring,.node:focus-visible .ring{opacity:1}
+.mk.e{fill:var(--pd)}
+.mk.o{fill:var(--paper);stroke:var(--pd);stroke-width:2}
+.badge text{font-size:12.5px;font-weight:700;letter-spacing:1.2px}
+.badge.e rect{fill:var(--pd)}
+.badge.e text{fill:#F6F3EA}
+.badge.o rect{fill:var(--paper);stroke:var(--pd);stroke-width:1.4;stroke-dasharray:5 4}
+.badge.o text{fill:var(--pd)}
+.conn{stroke:rgba(15,143,102,.6);stroke-width:1.3;stroke-dasharray:3 3}
+.trace-hint{display:none;margin-top:12px;gap:8px;align-items:center;font-size:12.5px;color:rgba(22,21,17,.55)}
+.trace-hint svg{width:15px;height:15px}
+/* popover */
+.pop{position:absolute;top:2px;left:0;width:min(340px,86vw);background:var(--ink);color:var(--ivory);border-radius:16px;padding:18px 20px 16px;box-shadow:0 26px 60px -18px rgba(22,21,17,.5);opacity:0;transform:translate(-50%,-8px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:20}
+.pop.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.pop::after{content:"";position:absolute;bottom:-6px;left:calc(var(--ax,50%) - 6px);width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border-radius:3px}
+.pop-k{font:700 10.5px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--pulse);margin-bottom:9px}
+.pop h5{font:600 17px var(--fd);letter-spacing:-.01em;margin-bottom:9px}
+.pop p{font-size:13.5px;line-height:1.6;color:rgba(244,241,233,.82)}
+.pop ul{list-style:none;margin-top:13px;border-top:1px solid rgba(244,241,233,.16)}
+.pop li{display:flex;gap:10px;padding:8px 0;font-size:12.5px;border-bottom:1px solid rgba(244,241,233,.1)}
+.pop li:last-child{border-bottom:0}
+.pop li b{color:rgba(244,241,233,.55);font-weight:600;flex:none;min-width:64px}
+.pop li span{color:rgba(244,241,233,.92)}
+/* panels */
+.panel-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(44px,6vw,92px);margin-top:clamp(40px,5vw,60px)}
+.ph{font:600 12px var(--fb);letter-spacing:.17em;text-transform:uppercase;color:rgba(22,21,17,.55);margin-bottom:8px}
+.fact{display:grid;grid-template-columns:172px 1fr;gap:8px;padding:15px 0;border-top:1px solid rgba(22,21,17,.1)}
+.fact:first-of-type{border-top:0;padding-top:8px}
+.fact b{font:600 12px var(--fb);letter-spacing:.1em;text-transform:uppercase;color:rgba(22,21,17,.55);padding-top:3px}
+.fact span{font-size:15.5px;font-weight:500;line-height:1.55;color:rgba(22,21,17,.92)}
+.g-row{display:grid;grid-template-columns:46px 1fr;gap:16px;padding:17px 0;border-top:1px solid rgba(22,21,17,.1);align-items:start}
+.g-row:first-of-type{border-top:0;padding-top:10px}
+.g-ic{width:46px;height:46px;border:1px solid rgba(22,21,17,.16);border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--pd);background:var(--pd-soft)}
+.g-ic svg{width:20px;height:20px}
+.g-row b{display:block;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.g-row small{display:block;margin-top:4px;font-size:13.5px;line-height:1.55;color:rgba(22,21,17,.65)}
+.subjects{margin-top:clamp(48px,6vw,72px);border-top:1px solid rgba(22,21,17,.1);padding-top:38px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{padding:7px 15px;border:1px solid rgba(22,21,17,.2);border-radius:999px;font-size:13px;font-weight:500;color:rgba(22,21,17,.8)}
+.chip.more{border-color:rgba(15,143,102,.5);color:var(--pd);font-weight:600}
+
+/* ============ Features / phone ============ */
+.feat-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(48px,7vw,110px);align-items:start}
+.phone-col{position:sticky;top:96px}
+.phone{width:min(340px,88vw);margin:0 auto;background:#0C0B09;border-radius:52px;padding:12px;box-shadow:0 44px 90px -34px rgba(22,21,17,.55),0 0 0 1px rgba(22,21,17,.08);position:relative}
+.ph-screen{background:var(--tint);border-radius:41px;height:640px;position:relative;overflow:hidden}
+.ph-hole{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#0C0B09;z-index:9}
+.app-top{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 22px;z-index:8}
+.app-top .an{font:700 15px var(--fd);color:var(--ink)}
+.app-bell{margin-left:auto;position:relative;color:rgba(22,21,17,.6)}
+.app-bell svg{width:19px;height:19px}
+.app-bell b{position:absolute;top:-3px;right:-4px;width:7px;height:7px;border-radius:50%;background:var(--pd)}
+.screens{position:absolute;top:56px;left:0;right:0;bottom:58px}
+.scr{position:absolute;inset:0;padding:18px 22px 12px;display:flex;flex-direction:column;gap:15px;opacity:0;transform:translateY(10px);transition:opacity .55s,transform .55s;pointer-events:none;overflow:hidden}
+.scr.active{opacity:1;transform:none;pointer-events:auto}
+.scr-title{font:600 21px var(--fd);letter-spacing:-.01em}
+.scr-sub{font-size:12.5px;color:rgba(22,21,17,.55);margin-top:-9px}
+.scr .chips .chip{background:transparent}
+.chip.on{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.paper-list .p-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid rgba(22,21,17,.09)}
+.paper-list .p-row:first-child{border-top:0}
+.p-ic{width:38px;height:38px;flex:none;border-radius:11px;background:var(--pd-soft);color:var(--pd);display:flex;align-items:center;justify-content:center}
+.p-ic svg{width:17px;height:17px}
+.p-row b{display:block;font-size:13.5px;font-weight:600}
+.p-row small{display:block;font-size:11.5px;color:rgba(22,21,17,.5);margin-top:2px}
+.tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--pd);border:1px solid rgba(15,143,102,.45);padding:3px 9px;border-radius:999px;flex:none}
+.p-go{margin-left:auto;color:rgba(22,21,17,.35);flex:none}
+.p-go svg{width:16px;height:16px}
+.q-card{background:#fff;border:1px solid rgba(22,21,17,.1);border-radius:16px;padding:16px;box-shadow:0 16px 32px -20px rgba(22,21,17,.3)}
+.q-meta{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(22,21,17,.55);margin-bottom:11px}
+.q-meta .tm{display:flex;gap:5px;align-items:center}
+.q-meta svg{width:13px;height:13px}
+.q-text{font-size:15.5px;font-weight:600;margin-bottom:13px}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(22,21,17,.13);border-radius:12px;margin-bottom:8px;font-size:13.5px;color:rgba(22,21,17,.75)}
+.opt span{width:22px;height:22px;flex:none;border-radius:7px;background:rgba(22,21,17,.07);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.opt.correct{border-color:rgba(15,143,102,.55);background:var(--pd-soft);color:var(--ink)}
+.opt.correct span{background:var(--pd);color:#fff}
+.opt .ok{margin-left:auto;color:var(--pd)}
+.opt .ok svg{width:15px;height:15px}
+.q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.xp{font-size:11px;font-weight:700;color:var(--pd);background:rgba(15,143,102,.14);padding:4px 10px;border-radius:999px}
+.q-next{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;color:rgba(22,21,17,.7)}
+.q-next svg{width:14px;height:14px}
+.big-stat{display:flex;align-items:baseline;gap:12px}
+.big-stat b{font:600 42px/1 var(--fd);letter-spacing:-.02em}
+.big-stat b small{font:600 20px var(--fd)}
+.big-stat span{font-size:12px;color:rgba(22,21,17,.55);max-width:150px;line-height:1.4}
+.bars{display:flex;gap:7px;height:64px;align-items:flex-end}
+.bar{flex:1;border-radius:5px 5px 2px 2px;background:rgba(22,21,17,.13)}
+.bar.acc{background:var(--pd)}
+.m-row{display:grid;grid-template-columns:88px 1fr 36px;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(22,21,17,.09);font-size:12.5px;font-weight:600}
+.m-row:first-of-type{border-top:0}
+.m-bar{height:6px;border-radius:99px;background:rgba(22,21,17,.1);overflow:hidden}
+.m-bar i{display:block;height:100%;background:var(--pd);border-radius:99px}
+.m-row em{font-style:normal;text-align:right;color:rgba(22,21,17,.55);font-size:12px}
+.streak{margin-top:auto;display:flex;gap:9px;align-items:center;font-size:12.5px;font-weight:600;color:rgba(22,21,17,.75);background:var(--pd-soft);border:1px solid rgba(15,143,102,.28);padding:11px 15px;border-radius:13px}
+.streak svg{width:16px;height:16px;color:var(--pd);flex:none}
+.plan-item{display:grid;grid-template-columns:46px 1fr auto;gap:12px;padding:13px 0;border-top:1px solid rgba(22,21,17,.09);align-items:center}
+.plan-item:first-of-type{border-top:0}
+.p-time{font-size:11.5px;font-weight:700;color:rgba(22,21,17,.55);font-variant-numeric:tabular-nums}
+.plan-item b{display:block;font-size:13.5px;font-weight:600}
+.plan-item small{display:block;font-size:11.5px;color:rgba(22,21,17,.5);margin-top:2px}
+.pi-ic{color:rgba(22,21,17,.3)}
+.pi-ic svg{width:17px;height:17px}
+.pi-ic.done{color:var(--pd)}
+.plan-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:rgba(22,21,17,.6);border-top:1px solid rgba(22,21,17,.1);padding-top:13px}
+.plan-foot span:last-child{color:var(--pd);font-weight:700}
+.ph-bar{position:absolute;bottom:0;left:0;right:0;height:58px;border-top:1px solid rgba(22,21,17,.1);display:flex;justify-content:space-around;align-items:center;background:rgba(251,250,246,.94);z-index:8;pointer-events:none}
+.bi{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:600;letter-spacing:.04em;color:rgba(22,21,17,.5)}
+.bi svg{width:19px;height:19px}
+.bi.active{color:var(--pd)}
+/* feature list */
+.feat{padding:6px 0 30px 26px;border-left:2px solid rgba(22,21,17,.12);position:relative;opacity:.45;transition:opacity .5s,border-color .5s}
+.feat.on{opacity:1;border-left-color:var(--pd)}
+.feat-top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.fnum{font:700 13px var(--fd);color:rgba(22,21,17,.4);letter-spacing:.08em}
+.feat.on .fnum{color:var(--pd)}
+.ficon{width:46px;height:46px;border:1px solid rgba(22,21,17,.18);border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--pd);background:var(--pd-soft)}
+.ficon svg{width:21px;height:21px}
+.feat h3{font:600 clamp(1.35rem,2vw,1.7rem)/1.15 var(--fd);letter-spacing:-.01em;margin-bottom:10px}
+.feat p{font-size:15px;line-height:1.65;color:rgba(22,21,17,.72);max-width:52ch}
+
+/* ============ Stats ============ */
+.stats{display:grid;grid-template-columns:1.5fr 1fr 1.12fr}
+.stat{padding:8px 0}
+.stat + .stat{border-left:1px solid var(--line-d);padding-left:clamp(24px,3vw,48px)}
+.stat .num{font:600 clamp(3rem,6.5vw,5.4rem)/1 var(--fd);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.stat .suf{color:var(--pulse)}
+.stat p{margin-top:12px;font-size:13.5px;line-height:1.55;color:rgba(244,241,233,.66);max-width:30ch}
+.stats-note{margin-top:44px;font-size:12.5px;color:rgba(244,241,233,.5)}
+
+/* ============ Quote ============ */
+.quote-sec .container{max-width:960px;position:relative;padding-left:clamp(56px,9vw,110px)}
+.quote-sec::before{content:"\201C";position:absolute;left:calc((100vw - min(960px,92vw))/2);top:-8px;font:700 clamp(88px,12vw,148px)/0.8 var(--fd);color:var(--pd);opacity:.22;pointer-events:none}
+blockquote{font:500 clamp(1.5rem,3.1vw,2.35rem)/1.32 var(--fd);letter-spacing:-.012em}
+blockquote .hl{box-shadow:inset 0 -.38em rgba(53,217,156,.4)}
+.quote-sec cite{display:flex;align-items:center;gap:16px;margin-top:32px;font-style:normal}
+.av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--ink);color:var(--ivory);display:flex;align-items:center;justify-content:center;font:600 15px var(--fd)}
+cite b{display:block;font-size:15px}
+cite small{display:block;font-size:12.5px;color:rgba(22,21,17,.6);margin-top:2px}
+
+/* ============ FAQ ============ */
+.faq-list{border-top:1px solid rgba(22,21,17,.14);list-style:none}
+.faq-item{border-bottom:1px solid rgba(22,21,17,.14)}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:22px;padding:23px 4px;background:none;border:0;cursor:pointer;text-align:left;font:600 17px/1.4 var(--fd);letter-spacing:-.005em}
+.fi{flex:none;width:36px;height:36px;border:1px solid rgba(22,21,17,.22);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .4s,background .4s,color .4s;color:rgba(22,21,17,.6)}
+.fi svg{width:16px;height:16px}
+.faq-item.open .fi{transform:rotate(45deg);background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.5,0,.2,1)}
+.faq-a>div{overflow:hidden}
+.faq-a p{padding:0 56px 26px 4px;font-size:15px;line-height:1.7;color:rgba(22,21,17,.75);max-width:780px}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+
+/* ============ Waitlist CTA ============ */
+.cta-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(48px,6vw,96px);align-items:start}
+.cta-grid h2{font:600 clamp(2.1rem,3.9vw,3.3rem)/1.05 var(--fd);letter-spacing:-.015em;margin:22px 0 20px}
+.cta-grid h2 .beat{color:var(--pulse)}
+.cta-lede{font-size:16.5px;line-height:1.65;color:rgba(244,241,233,.78);max-width:50ch}
+.perks{margin-top:40px;border-top:1px solid var(--line-d)}
+.perk{display:grid;grid-template-columns:46px 1fr;gap:18px;padding:20px 0;border-bottom:1px solid rgba(244,241,233,.12);align-items:start}
+.perk .g-ic{border-color:rgba(244,241,233,.22);background:rgba(53,217,156,.07);color:var(--pulse)}
+.perk b{display:block;font:600 16px var(--fd)}
+.perk small{display:block;margin-top:4px;font-size:13.5px;color:rgba(244,241,233,.62)}
+.wl-panel{border:1px solid rgba(244,241,233,.2);border-radius:22px;padding:clamp(26px,3.4vw,38px);background:rgba(255,255,255,.03)}
+.field{margin-bottom:20px;position:relative}
+.field label{display:block;font:600 11px var(--fb);letter-spacing:.15em;text-transform:uppercase;color:rgba(244,241,233,.6);margin-bottom:9px}
+.field input,.field select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(244,241,233,.24);border-radius:12px;padding:13px 16px;color:var(--ivory);font:500 15px var(--fb);outline:none;transition:border-color .25s,background .25s;appearance:none}
+.field input::placeholder{color:rgba(244,241,233,.4)}
+.field input:focus,.field select:focus{border-color:var(--pulse);background:rgba(53,217,156,.06)}
+.field select{cursor:pointer;padding-right:44px}
+.field select option{color:#161511;background:#fff}
+.field .sel-ic{position:absolute;right:15px;bottom:14px;width:17px;height:17px;color:rgba(244,241,233,.55);pointer-events:none}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-err{display:none;margin-top:8px;font-size:12.5px;color:#FF9AA2}
+.field.err input,.field.err select{border-color:var(--red)}
+.field.err .f-err{display:block}
+#wlBtn{width:100%;margin-top:8px;position:relative}
+#wlBtn .btn-t{transition:opacity .2s}
+#wlBtn .spin{display:none;position:absolute;width:19px;height:19px;border:2px solid rgba(12,11,9,.25);border-top-color:#0C0B09;border-radius:50%;margin:auto}
+#wlBtn.loading{pointer-events:none}
+#wlBtn.loading .btn-t{opacity:0}
+#wlBtn.loading .spin{display:block;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.f-note{margin-top:16px;font-size:12.5px;color:rgba(244,241,233,.5);text-align:center}
+#wlDone{display:none}
+#wlDone.show{display:block;animation:fadeup .6s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#wlDone h3{font:600 27px var(--fd);margin:18px 0 12px}
+#wlDone p{font-size:15px;line-height:1.7;color:rgba(244,241,233,.82)}
+#wlDone p b{color:var(--pulse)}
+.mini-ecg{width:100%;height:auto}
+.mini-ecg path{stroke:var(--pulse);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#wlAgain{display:inline-flex;margin-top:22px;background:none;border:0;cursor:pointer;font:600 14px var(--fb);color:rgba(244,241,233,.65);border-bottom:1px solid rgba(244,241,233,.35);padding-bottom:2px;transition:color .25s}
+#wlAgain:hover{color:var(--pulse)}
+
+/* ============ Footer ============ */
+footer{background:var(--ink2);color:var(--ivory);border-top:1px solid var(--line-d);padding:76px 0 34px}
+.foot-grid{display:grid;grid-template-columns:2.1fr 1fr 1fr 1fr;gap:clamp(30px,4vw,60px)}
+.foot-brand p{margin-top:18px;font-size:14px;line-height:1.7;color:rgba(244,241,233,.62);max-width:34ch}
+.foot-brand a{color:rgba(244,241,233,.85);font-size:14px}
+.foot-brand a:hover{color:var(--pulse)}
+.foot-col h5{font:600 11px var(--fb);letter-spacing:.17em;text-transform:uppercase;color:rgba(244,241,233,.5);margin-bottom:16px}
+.foot-col a{display:block;padding:5px 0;font-size:14.5px;color:rgba(244,241,233,.82);transition:color .25s}
+.foot-col a:hover{color:var(--pulse)}
+.foot-disc{margin-top:56px;padding-top:26px;border-top:1px solid rgba(244,241,233,.12);font-size:12.5px;line-height:1.7;color:rgba(244,241,233,.5)}
+.foot-bot{margin-top:18px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:rgba(244,241,233,.45)}
+
+/* ============ Toasts ============ */
+#toasts{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;z-index:200;width:min(430px,90vw)}
+.toast{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--ivory);border:1px solid var(--line-d);border-left:3px solid var(--pulse);padding:14px 18px;border-radius:14px;font-size:14px;line-height:1.5;box-shadow:0 18px 44px -14px rgba(0,0,0,.45);opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
+.toast.in{opacity:1;transform:none}
+.toast svg{flex:none;width:17px;height:17px;color:var(--pulse);margin-top:2px}
+
+/* ============ Responsive ============ */
+@media (max-width:1000px){
+  .hero-grid,.sec-head,.panel-grid,.cta-grid{grid-template-columns:1fr}
+  .sec-head{align-items:start}
+  .sec-lede{padding-bottom:0}
+  .feat-grid{grid-template-columns:1fr}
+  .phone-col{position:static;margin-bottom:56px}
+  .stats{grid-template-columns:1fr}
+  .stat{padding:26px 0!important;border-top:1px solid var(--line-d)}
+  .stat:first-child{border-top:0;padding-top:8px}
+  .stat + .stat{border-left:0;padding-left:0}
+  .cover{max-width:560px}
+  .quote-sec::before{top:-4px}
+}
+@media (max-width:959px){.trace-hint{display:flex}}
+@media (max-width:880px){
+  .links{display:none}
+  #burger{display:flex}
+  .nav-cta .btn{display:none}
+  .m-menu{display:block}
+}
+@media (max-width:640px){
+  .f-row{grid-template-columns:1fr}
+  .fact{grid-template-columns:1fr;gap:4px}
+  .faq-a p{padding-right:8px}
+  .quote-sec .container{padding-left:0}
+  .quote-sec::before{position:static;display:block;margin-bottom:-34px}
+}
+@media (max-height:840px) and (min-width:1001px){
+  .phone{transform:scale(.85);transform-origin:top center}
+  .phone-col{padding-bottom:88px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mq-inner{animation:none}
+  .rv{transition:none;opacity:1;transform:none}
+  *{scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header id="topNav">
+  <div class="container nav-in">
+    <a class="brand" href="#top" aria-label="Pulse home">
+      <svg width="27" height="27" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0C0B09" stroke="rgba(244,241,233,.25)"/><path d="M5 18h5l3-10 5 20 4-12 2 4h7" stroke="#35D99C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Pulse</b><span class="beta">beta</span>
+    </a>
+    <nav class="links" aria-label="Primary">
+      <a href="#explore">Curricula</a>
+      <a href="#features">Inside the app</a>
+      <a href="#results">Results</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-iv btn-sm" href="#waitlist">Join waitlist</a>
+      <button id="burger" aria-label="Menu" aria-expanded="false">
+        <i data-lucide="menu" class="ic-m"></i><i data-lucide="x" class="ic-x"></i>
+      </button>
+    </div>
+  </div>
+  <nav class="m-menu" id="mMenu" aria-label="Mobile">
+    <a href="#explore">Curricula</a>
+    <a href="#features">Inside the app</a>
+    <a href="#results">Results</a>
+    <a href="#faq">FAQ</a>
+    <a class="btn btn-iv" href="#waitlist">Join the waitlist</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero">
+  <div class="container">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Early access 2025 — Uganda &amp; international schools</p>
+    <div class="hero-grid">
+      <div>
+        <h1>Three curricula.<br><span class="beat">One heartbeat.</span></h1>
+        <p class="lede">Pulse is the study companion that knows UNEB from P1 to S6, Cambridge from Primary to A&nbsp;Level, and the IB Diploma inside out — past papers, adaptive practice and progress you can actually see.</p>
+        <div class="hero-btns">
+          <a class="btn btn-iv" href="#waitlist">Join the waitlist <i data-lucide="arrow-right"></i></a>
+          <a class="btn btn-gh" href="#explore">See your curriculum</a>
+        </div>
+        <p class="micro"><i data-lucide="check"></i>Free for early members · no card required</p>
+      </div>
+      <aside class="cover" aria-label="Curricula covered">
+        <p class="cover-h">In the app from day one</p>
+        <button class="cover-row" data-go="uneb">
+          <span><b>UNEB</b><small>P1 → S6 · PLE, UCE &amp; UACE</small></span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <button class="cover-row" data-go="cambridge">
+          <span><b>Cambridge</b><small>Ages 5 → 19 · Checkpoints, IGCSE &amp; A Level</small></span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <button class="cover-row" data-go="ib">
+          <span><b>IB</b><small>Ages 3 → 19 · MYP &amp; the Diploma</small></span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <p class="cover-f">One login, one plan — switch paths without losing progress.</p>
+      </aside>
+    </div>
+    <div class="hero-ecg" id="heroEcg"></div>
+  </div>
+  <div class="marquee" id="marquee" aria-hidden="true">
+    <div class="mq-inner" id="mqA"></div>
+    <div class="mq-inner" id="mqB"></div>
+  </div>
+</section>
+
+<!-- ================= EXPLORER ================= -->
+<section class="sec light" id="explore">
+  <div class="container">
+    <div class="sec-head rv">
+      <div>
+        <p class="sec-eb"><b>01</b> · Curricula</p>
+        <h2>Pick your path. We’ve walked it.</h2>
+      </div>
+      <p class="sec-lede">UNEB, Cambridge and IB all run through Ugandan classrooms — often inside the same school. Pulse speaks each one natively: papers, grading, tiers and all.</p>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-id="uneb" aria-selected="true"><b>UNEB</b><small>Uganda · P1 – S6</small></button>
+      <button class="tab" role="tab" data-id="cambridge" aria-selected="false"><b>Cambridge</b><small>International · 5 – 19</small></button>
+      <button class="tab" role="tab" data-id="ib" aria-selected="false"><b>IB</b><small>International · 3 – 19</small></button>
+    </div>
+
+    <div id="explBody">
+      <div class="trace-top">
+        <p id="tabIntro"></p>
+        <div class="legend" aria-hidden="true">
+          <span class="lg"><i class="lg-ex"></i>National / final exam</span>
+          <span class="lg"><i class="lg-op"></i>Optional checkpoint</span>
+          <span class="lg"><i class="lg-st"></i>Class stage</span>
+        </div>
+      </div>
+      <div class="trace-scroll">
+        <div class="trace-in" id="traceIn">
+          <div id="traceBox"></div>
+          <div class="pop" id="nodePop">
+            <p class="pop-k" id="popKind"></p>
+            <h5 id="popTitle"></h5>
+            <p id="popBody"></p>
+            <ul id="popMeta"></ul>
+          </div>
+        </div>
+      </div>
+      <p class="trace-hint"><i data-lucide="chevrons-right"></i>Drag the timeline — tap any point on the trace</p>
+
+      <div class="panel-grid">
+        <div>
+          <p class="ph">The system at a glance</p>
+          <div id="factsBox"></div>
+        </div>
+        <div>
+          <p class="ph">On this path, Pulse gives you</p>
+          <div id="appBox"></div>
+        </div>
+      </div>
+
+      <div class="subjects">
+        <p class="ph">Subjects covered</p>
+        <div class="chips" id="subjBox"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="sec tint" id="features">
+  <div class="container">
+    <div class="sec-head rv">
+      <div>
+        <p class="sec-eb"><b>02</b> · Inside the app</p>
+        <h2>Built for the way you actually study.</h2>
+      </div>
+      <p class="sec-lede">Not a generic quiz app. Every tool is shaped by the curricula it serves — down to paper numbers, tiers and teaching hours.</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="phone-col rv">
+        <div class="phone" aria-hidden="true">
+          <div class="ph-screen">
+            <div class="ph-hole"></div>
+            <div class="app-top">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M2 14h4l2-6 3 12 2.5-8 1.5 2.5h6" stroke="#0F8F66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="an">Pulse</span>
+              <span class="app-bell"><i data-lucide="bell"></i><b></b></span>
+            </div>
+            <div class="screens">
+              <!-- Screen 1: Papers -->
+              <div class="scr" data-s="0">
+                <h4 class="scr-title">Past papers</h4>
+                <div class="chips"><span class="chip on">UNEB</span><span class="chip">Cambridge</span><span class="chip">IB</span></div>
+                <div class="paper-list">
+                  <div class="p-row"><span class="p-ic"><i data-lucide="file-text"></i></span><span><b>UCE Biology · Paper 2</b><small>New curriculum · 2023</small></span><span class="tag">NEW</span></div>
+                  <div class="p-row"><span class="p-ic"><i data-lucide="file-text"></i></span><span><b>PLE Mathematics</b><small>2022 · both versions</small></span><span class="p-go"><i data-lucide="chevron-right"></i></span></div>
+                  <div class="p-row"><span class="p-ic"><i data-lucide="file-text"></i></span><span><b>IGCSE Physics (0625)</b><small>Extended · 2022</small></span><span class="p-go"><i data-lucide="chevron-right"></i></span></div>
+                  <div class="p-row"><span class="p-ic"><i data-lucide="file-text"></i></span><span><b>IB HL Maths AA</b><small>May 2024 · Paper 1</small></span><span class="p-go"><i data-lucide="chevron-right"></i></span></div>
+                </div>
+              </div>
+              <!-- Screen 2: Practice -->
+              <div class="scr" data-s="1">
+                <h4 class="scr-title">Quick practice</h4>
+                <div class="chips"><span class="chip on">UNEB · S4</span><span class="chip">Integrated Science</span></div>
+                <div class="q-card">
+                  <div class="q-meta"><span class="tm"><i data-lucide="timer"></i>04:12</span><span>7 / 20</span></div>
+                  <p class="q-text">Which of the following is a mixture?</p>
+                  <div class="opt correct"><span>A</span>Air <i data-lucide="check" class="ok"></i></div>
+                  <div class="opt"><span>B</span>Water</div>
+                  <div class="opt"><span>C</span>Sodium chloride</div>
+                  <div class="opt"><span>D</span>Oxygen</div>
+                  <div class="q-foot"><span class="xp">+10 XP</span><span class="q-next">Next <i data-lucide="arrow-right"></i></span></div>
+                </div>
+              </div>
+              <!-- Screen 3: Progress -->
+              <div class="scr" data-s="2">
+                <h4 class="scr-title">Your progress</h4>
+                <div class="big-stat"><b>68<small>%</small></b><span>topic mastery · UNEB S4 target</span></div>
+                <div class="bars">
+                  <span class="bar" style="height:26%"></span><span class="bar" style="height:38%"></span><span class="bar" style="height:32%"></span><span class="bar" style="height:47%"></span><span class="bar" style="height:42%"></span><span class="bar" style="height:58%"></span><span class="bar acc" style="height:66%"></span>
+                </div>
+                <div>
+                  <div class="m-row"><span>Biology</span><span class="m-bar"><i style="width:82%"></i></span><em>82</em></div>
+                  <div class="m-row"><span>Mathematics</span><span class="m-bar"><i style="width:74%"></i></span><em>74</em></div>
+                  <div class="m-row"><span>Chemistry</span><span class="m-bar"><i style="width:61%"></i></span><em>61</em></div>
+                </div>
+                <div class="streak"><i data-lucide="flame"></i>14-day streak · personal best</div>
+              </div>
+              <!-- Screen 4: Plan -->
+              <div class="scr" data-s="3">
+                <h4 class="scr-title">Today</h4>
+                <p class="scr-sub">Tuesday · week 9 of term</p>
+                <div>
+                  <div class="plan-item"><span class="p-time">06:30</span><span><b>PLE Maths — fractions</b><small>25 min · done</small></span><span class="pi-ic done"><i data-lucide="check"></i></span></div>
+                  <div class="plan-item"><span class="p-time">16:00</span><span><b>UCE Biology · Paper 2</b><small>timed · 90 min</small></span><span class="pi-ic"><i data-lucide="clock"></i></span></div>
+                  <div class="plan-item"><span class="p-time">20:30</span><span><b>Spaced repetition — 20 cards</b><small>12 min</small></span><span class="pi-ic"><i data-lucide="clock"></i></span></div>
+                </div>
+                <div class="plan-foot"><span>3 tasks · 2h 07m planned</span><span>66% done</span></div>
+              </div>
+            </div>
+            <div class="ph-bar">
+              <span class="bi active"><i data-lucide="file-text"></i>Papers</span>
+              <span class="bi"><i data-lucide="zap"></i>Practice</span>
+              <span class="bi"><i data-lucide="trending-up"></i>Progress</span>
+              <span class="bi"><i data-lucide="calendar"></i>Plan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feat-list">
+        <div class="feat rv" data-s="0">
+          <div class="feat-top"><span class="fnum">01</span><span class="ficon"><i data-lucide="files"></i></span></div>
+          <h3>Every paper, in its place.</h3>
+          <p>Past papers tagged by curriculum, year, tier and paper number — with the old and new UNEB curricula labelled clearly, so you always practise the version you’ll actually sit.</p>
+        </div>
+        <div class="feat rv" data-s="1">
+          <div class="feat-top"><span class="fnum">02</span><span class="ficon"><i data-lucide="brain"></i></span></div>
+          <h3>Practice that adapts.</h3>
+          <p>Questions tune themselves to your level. Core and Extended, HL and SL, AA and AI are kept apart — and spaced repetition brings back exactly what you’re about to forget.</p>
+        </div>
+        <div class="feat rv" data-s="2">
+          <div class="feat-top"><span class="fnum">03</span><span class="ficon"><i data-lucide="trending-up"></i></span></div>
+          <h3>Progress you can see.</h3>
+          <p>Mastery per subject and topic, mocks charted over time, a UACE points calculator and a DP 45-tracker. No guesswork about what to revise next.</p>
+        </div>
+        <div class="feat rv" data-s="3">
+          <div class="feat-top"><span class="fnum">04</span><span class="ficon"><i data-lucide="calendar-check"></i></span></div>
+          <h3>A plan that fits the term.</h3>
+          <p>Pulse builds your week around your school calendar — mocks, CBC project deadlines, EE milestones and CAS hours all included, adjusting when the term moves.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section class="sec dark" id="results">
+  <div class="container">
+    <div class="sec-head rv">
+      <div>
+        <p class="sec-eb"><b>03</b> · Results</p>
+        <h2>Early numbers, honest ones.</h2>
+      </div>
+      <p class="sec-lede">We counted everything in beta — because “it feels helpful” isn’t a result.</p>
+    </div>
+    <div class="stats rv">
+      <div class="stat"><div class="num"><span class="n" data-n="38500">0</span><span class="suf">+</span></div><p>practice questions, tagged by curriculum, tier and paper</p></div>
+      <div class="stat"><div class="num"><span class="n" data-n="17">0</span></div><p>years covered in one login — P1 to S6, ages 5 to 19</p></div>
+      <div class="stat"><div class="num"><span class="n" data-n="92">0</span><span class="suf">%</span></div><p>of beta students felt more prepared for their mocks</p></div>
+    </div>
+    <p class="stats-note rv">Closed beta · 40 schools · Kampala, Entebbe &amp; Mbale · Jan – Apr 2025.</p>
+  </div>
+</section>
+
+<!-- ================= QUOTE ================= -->
+<section class="sec light quote-sec">
+  <div class="container rv">
+    <blockquote>Pulse is the first app that actually understands <span class="hl">UACE</span>. It knows my combination, my papers, and what twenty points means for my next step.</blockquote>
+    <cite>
+      <span class="av">DK</span>
+      <span><b>Daniel K.</b><small>S6 · PCM · Kampala</small></span>
+    </cite>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="sec light bt" id="faq">
+  <div class="container">
+    <div class="sec-head rv">
+      <div>
+        <p class="sec-eb"><b>04</b> · Questions</p>
+        <h2>Straight answers.</h2>
+      </div>
+      <p class="sec-lede">The questions we get from students, parents and heads of department — answered without the marketing.</p>
+    </div>
+    <ul class="faq-list rv">
+      <li class="faq-item">
+        <button class="faq-q" aria-expanded="false">UNEB changed the O-Level curriculum. Which one do you cover?<span class="fi"><i data-lucide="plus"></i></span></button>
+        <div class="faq-a"><div><p>Both — clearly labelled. The new competency-based curriculum (from 2020) is graded A–E and blends continuous assessment and project work with the final exam; the older system used grades 1–9. Every paper and question is tagged with its curriculum version and cohort year, and we flag which classes sit which version. If you’re unsure which applies to you, check your year with UNEB or NCDC.</p></div></div>
+      </li>
+      <li class="faq-item">
+        <button class="faq-q" aria-expanded="false">Do you cover Cambridge Core and Extended?<span class="fi"><i data-lucide="plus"></i></span></button>
+        <div class="faq-a"><div><p>Yes. Where a subject has tiers, your practice follows your tier — Core stops at the Core syllabus and grades to C; Extended goes to A*. We also match by syllabus code, so 0625 Physics means the exact 0625 syllabus, not a rough topic match.</p></div></div>
+      </li>
+      <li class="faq-item">
+        <button class="faq-q" aria-expanded="false">How do you handle IB Higher and Standard Level?<span class="fi"><i data-lucide="plus"></i></span></button>
+        <div class="faq-a"><div><p>Separately, always. HL (about 240 teaching hours) and SL (about 150) get different banks and pacing. The two maths routes — Analysis &amp; Approaches, and Applications &amp; Interpretation — are treated as different subjects. TOK, the Extended Essay and CAS live in their own tracker.</p></div></div>
+      </li>
+      <li class="faq-item">
+        <button class="faq-q" aria-expanded="false">Can I study two curricula at once?<span class="fi"><i data-lucide="plus"></i></span></button>
+        <div class="faq-a"><div><p>Yes. Plenty of students sit UNEB while taking Cambridge or IB at an international school, or move between systems mid-way. Your profile can hold several paths at once, switch between them, and keep each one’s progress separate.</p></div></div>
+      </li>
+      <li class="faq-item">
+        <button class="faq-q" aria-expanded="false">Is the content official?<span class="fi"><i data-lucide="plus"></i></span></button>
+        <div class="faq-a"><div><p>Our guides are for orientation, not certification — always confirm current syllabuses with your school, UNEB, NCDC, Cambridge International or the IB. Past papers are used under licence and credited to the examining bodies.</p></div></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= WAITLIST ================= -->
+<section class="sec dark" id="waitlist">
+  <div class="container cta-grid">
+    <div class="rv">
+      <p class="sec-eb"><b>05</b> · Early access</p>
+      <h2>Be first in <span class="beat">your class.</span></h2>
+      <p class="cta-lede">Early access opens cohort by cohort — S4s and DP1s first, then the rest. Join the list and we’ll write the moment your class opens.</p>
+      <div class="perks">
+        <div class="perk"><span class="g-ic"><i data-lucide="tag"></i></span><span><b>Founding pricing, locked for life</b><small>Early members keep their plan at launch pricing — forever.</small></span></div>
+        <div class="perk"><span class="g-ic"><i data-lucide="list-checks"></i></span><span><b>Vote on what we build next</b><small>Which papers we license and which subject banks go deep first.</small></span></div>
+        <div class="perk"><span class="g-ic"><i data-lucide="rocket"></i></span><span><b>Straight into your cohort</b><small>Access opens by class and subject combination — not a waiting lottery.</small></span></div>
+      </div>
+    </div>
+    <div class="wl-panel rv">
+      <form id="wlForm" novalidate>
+        <div class="f-row">
+          <div class="field" id="fName">
+            <label for="wlName">Your name</label>
+            <input id="wlName" type="text" placeholder="e.g. Amina" autocomplete="name">
+            <p class="f-err">Tell us your name — even a first name works.</p>
+          </div>
+          <div class="field" id="fEmail">
+            <label for="wlEmail">Email</label>
+            <input id="wlEmail" type="email" placeholder="you@school.ug" autocomplete="email">
+            <p class="f-err">That email doesn’t look right.</p>
+          </div>
+        </div>
+        <div class="field" id="fCur">
+          <label for="wlCur">Curriculum</label>
+          <select id="wlCur">
+            <option value="" disabled selected>Choose a curriculum…</option>
+            <option value="uneb">UNEB</option>
+            <option value="cambridge">Cambridge</option>
+            <option value="ib">IB</option>
+            <option value="unsure">Not sure / more than one</option>
+          </select>
+          <i data-lucide="chevron-down" class="sel-ic"></i>
+          <p class="f-err">Pick a path — “Not sure” counts too.</p>
+        </div>
+        <button class="btn btn-green" type="submit" id="wlBtn"><span class="btn-t">Reserve my place</span><span class="spin"></span></button>
+        <p class="f-note">One email when your cohort opens. Nothing else. Unsubscribe anytime.</p>
+      </form>
+      <div id="wlDone" role="status">
+        <svg class="mini-ecg" id="miniEcg" viewBox="0 0 340 64"><path d="M6 34 H70 l10 -14 l12 30 l10 -22 l8 8 H150 l10 -14 l12 30 l10 -22 l8 8 H240 l10 -14 l12 30 l10 -22 l8 8 H334"/></svg>
+        <h3>You’re on the list.</h3>
+        <p>We’ll write to <b id="doneEmail"></b> the moment Pulse opens for <b id="doneCur"></b>. You’re <b id="donePos"></b> in line — the earlier you join, the earlier we build for your class.</p>
+        <button id="wlAgain" type="button">Add another response</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top" aria-label="Pulse home">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0C0B09" stroke="rgba(244,241,233,.25)"/><path d="M5 18h5l3-10 5 20 4-12 2 4h7" stroke="#35D99C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b style="font:700 23px var(--fd)">Pulse</b>
+        </a>
+        <p>The study companion for UNEB, Cambridge and IB — built in Kampala, for classrooms everywhere.</p>
+        <p style="margin-top:14px"><a href="mailto:hello@pulse.app">hello@pulse.app</a></p>
+      </div>
+      <div class="foot-col">
+        <h5>Product</h5>
+        <a href="#features">Inside the app</a>
+        <a href="#waitlist">Waitlist</a>
+        <a href="#" data-soon data-msg="Pricing lands with early access — join the waitlist to hear first.">Pricing</a>
+      </div>
+      <div class="foot-col">
+        <h5>Curricula</h5>
+        <a href="#explore" data-go="uneb">UNEB</a>
+        <a href="#explore" data-go="cambridge">Cambridge</a>
+        <a href="#explore" data-go="ib">IB</a>
+      </div>
+      <div class="foot-col">
+        <h5>Company</h5>
+        <a href="#" data-soon>About</a>
+        <a href="#" data-soon>Contact</a>
+        <a href="#" data-soon data-msg="We’re hiring soon — teachers especially. Watch this space.">Careers</a>
+      </div>
+    </div>
+    <p class="foot-disc">Curriculum guides on this page are for orientation only — always confirm current syllabuses and exam arrangements with your school, UNEB, NCDC, Cambridge International or the IB.</p>
+    <div class="foot-bot">
+      <span>© 2025 Pulse Education Ltd — Kampala, Uganda</span>
+      <span>Three curricula. One heartbeat.</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const icons = ()=>{ if(window.lucide) try{ lucide.createIcons(); }catch(e){} };
+
+/* ================= Data ================= */
+const CUR = [
+{
+  id:'uneb', name:'UNEB',
+  intro:'One path from lower primary to A-Level, with three national exams along the way — and a brand-new competency-based curriculum rolling through O-Level.',
+  nodes:[
+    {name:'P1',sub:'Thematic',kind:'stage',note:'Thematic curriculum begins. Teaching is in the local language of the area, with English taught as a subject. Learning runs through themes — My Body, My Home, My School.'},
+    {name:'P2',sub:'Thematic',kind:'stage',note:'Thematic learning continues: literacy in the local language and in English, numeracy, religious education, creative arts and physical education.'},
+    {name:'P3',sub:'Thematic',kind:'stage',note:'Final thematic year. Assessment is continuous and school-based — no national exam yet.'},
+    {name:'P4',sub:'Transition',kind:'stage',note:'The transition year: English becomes the main language of instruction. Subjects now include Integrated Science, Social Studies and Kiswahili.'},
+    {name:'P5',sub:'Upper primary',kind:'stage',note:'Full subject timetable in English, building toward the PLE syllabus.'},
+    {name:'P6',sub:'Upper primary',kind:'stage',note:'Last full year before the PLE; revision intensifies across the four examined subjects.'},
+    {name:'P7',kind:'exam',badge:'PLE',full:'Primary Leaving Examination',note:'Four papers: English, Mathematics, Integrated Science and Social Studies. Grades 1 to 4 are passes.',meta:['Board: UNEB','Papers: 4','Grades: 1–4 pass']},
+    {name:'S1',sub:'CBC · broad',kind:'stage',note:'Competency-based curriculum (2020): a broad foundation across thirteen-plus subjects, from English and the sciences to Entrepreneurship, ICT and Agriculture.'},
+    {name:'S2',sub:'CBC · broad',kind:'stage',note:'Broad foundation continues. Assessment shifts toward applying skills rather than recalling content.'},
+    {name:'S3',sub:'Electives begin',kind:'stage',note:'Subjects narrow — students start choosing electives such as Literature, ICT, Art, Music or Nutrition & Food Technology.'},
+    {name:'S4',kind:'exam',badge:'UCE',full:'Uganda Certificate of Education',note:'Sat in 8–9 subjects. New grading uses letters A–E, combining continuous assessment and project work with the end-of-cycle exam.',meta:['Board: UNEB','Subjects: 8–9','Grades: A–E (new CBC)']},
+    {name:'S5',sub:'Combination year',kind:'stage',note:'Subject combination chosen — PCM, PCB, HEG and friends — plus General Paper and a subsidiary: Sub-Maths or Sub-ICT.'},
+    {name:'S6',kind:'exam',badge:'UACE',full:'Uganda Advanced Certificate of Education',note:'Three principal subjects (up to 18 points) plus two subsidiary points — a maximum of 20.',meta:['Board: UNEB','Max points: 20','Structure: 3 principals + GP + subsidiary']}
+  ],
+  facts:[
+    ['Awarding body','Uganda National Examinations Board (UNEB)'],
+    ['National exams','PLE at P7 · UCE at S4 · UACE at S6'],
+    ['Grading','PLE grades 1–4 pass · UCE letters A–E (new CBC) · UACE points, 20 max'],
+    ['Language of instruction','Local language P1–P3; English medium from P4']
+  ],
+  inApp:[
+    ['files','Every paper, both systems','Old and new O-Level curricula labelled by cohort year, so you always practise the version you’ll actually sit.'],
+    ['target','PLE four-subject drills','Timed sets that mirror the real PLE: English, Mathematics, Integrated Science, Social Studies.'],
+    ['calculator','UACE points calculator','Enter mock principals and subsidiaries; see your tally out of 20 and what it asks of you next.'],
+    ['route','S5 combination planner','Compare PCM, PCB, HEG and friends against the university courses they qualify you for.']
+  ],
+  subjects:['English','Mathematics','Integrated Science','Social Studies','Kiswahili','Biology','Chemistry','Physics','History & Political Education','Geography','Religious Education','Entrepreneurship','ICT','Agriculture','Literature','Art & Design','Music','Nutrition & Food Technology','General Paper','Subsidiary Mathematics','Subsidiary ICT']
+},
+{
+  id:'cambridge', name:'Cambridge',
+  intro:'Four stages from age 5 to 19 — optional checkpoints on the way in, IGCSE and A Level at the way out.',
+  nodes:[
+    {name:'Primary',sub:'5–11',kind:'optional',badge:'Checkpoint',full:'Cambridge Primary Checkpoint',note:'English, Maths, Science, Global Perspectives and Digital Literacy, assessed mostly by teachers. The optional Checkpoint gives diagnostic feedback rather than pass/fail grades.',meta:['Type: diagnostic — not pass/fail','Subjects: English · Maths · Science']},
+    {name:'Lower Secondary',sub:'11–14',kind:'optional',badge:'Checkpoint',full:'Cambridge Lower Secondary Checkpoint',note:'The same core areas in more depth. The optional Checkpoint in English, Maths and Science helps schools place students for IGCSE.',meta:['Type: diagnostic — not pass/fail','Feeds: IGCSE placement']},
+    {name:'IGCSE',sub:'14–16',kind:'exam',badge:'IGCSE',full:'International General Certificate of Secondary Education',note:'Five to nine subjects across five groups — languages, humanities, sciences, maths, creative & vocational. Many subjects offer Core (grades to C) and Extended (to A*). Seven subjects across groups earns the ICE certificate.',meta:['Ages: 14–16','Subjects: 5–9','Tiers: Core / Extended']},
+    {name:'AS Level',sub:'Year 1 · 16–17',kind:'exam',badge:'AS',full:'Advanced Subsidiary Level',note:'Sat at the end of year 1. Worth half an A Level — the result can stand alone or carry into the full A Level.',meta:['Grades: A–E','Weight: 50% of A Level']},
+    {name:'A Level',sub:'Year 2 · 17–19',kind:'exam',badge:'A LEVEL',full:'Advanced Level',note:'The full A Level at the end of year 2, graded A*–E. Three to four subjects matched to university plans — medicine usually wants Chemistry and Biology; engineering wants Maths and Physics.',meta:['Grades: A*–E','Subjects: 3–4']}
+  ],
+  facts:[
+    ['Awarding body','Cambridge International'],
+    ['Pathway','Primary → Lower Secondary → IGCSE / O Level → AS & A Level'],
+    ['Grading','A*–G at IGCSE · A*–E at A Level'],
+    ['Tiers','Core (grades to C) and Extended (to A*) in many subjects']
+  ],
+  inApp:[
+    ['layers','Tier-aware practice','Core and Extended kept strictly separate — you never drill above or below your tier.'],
+    ['shield-check','Checkpoint-style diagnostics','Progress checks in Checkpoint spirit: diagnostic feedback, never pass/fail.'],
+    ['book-open','Syllabus-code matching','Papers and revision matched to the exact syllabus code — 0625 is 0625, not “physics-ish”.'],
+    ['compass','ICE group planner','Going for seven subjects across the groups? Plan it before you pick, not after.']
+  ],
+  subjects:['English First Language','English as a Second Language','Mathematics','Additional Mathematics','Biology','Chemistry','Physics','Co-ordinated Sciences','Environmental Management','History','Geography','Economics','Business Studies','Sociology','Global Perspectives','Computer Science','Art & Design','Music','Drama','Physical Education','Foreign Languages']
+},
+{
+  id:'ib', name:'IB',
+  intro:'Four programmes, ages 3 to 19. The Diploma is where subject groups, Higher and Standard Level and the core come into play.',
+  nodes:[
+    {name:'PYP',sub:'3–12',kind:'stage',note:'No separate subject choices — learning runs through six transdisciplinary themes such as “Who we are” and “How the world works”, spanning language, maths, science, social studies, the arts and PSPE.'},
+    {name:'MYP',sub:'11–16',kind:'stage',note:'Eight subject groups, all compulsory in most schools — plus the Personal Project in the final year. No HL/SL split yet.'},
+    {name:'DP · Year 1',sub:'16–17 · HL & SL',kind:'stage',note:'Six subjects: one from each of Groups 1–5, plus Group 6 or a second subject from Groups 1–4. Three at Higher Level (about 240 hours), three at Standard Level (about 150). The core begins: TOK, EE and CAS.'},
+    {name:'DP · Year 2',sub:'17–18 · finals',kind:'exam',badge:'FINAL',full:'IB Diploma Programme finals',note:'Each subject scores 1–7 — 42 across six subjects, plus up to 3 core points from TOK and the Extended Essay: 45 in total. The diploma is generally awarded at 24 points or more.',meta:['Max score: 45','Core: TOK + EE + CAS','Diploma: 24+ points']}
+  ],
+  facts:[
+    ['Awarding body','International Baccalaureate'],
+    ['Programmes','PYP · MYP · DP · CP'],
+    ['Scoring','1–7 per subject; TOK + EE add up to 3 — 45 max'],
+    ['Compulsory core','Theory of Knowledge, Extended Essay, CAS']
+  ],
+  inApp:[
+    ['split','HL and SL, kept apart','Separate banks and pacing for ~240-hour Higher and ~150-hour Standard Level.'],
+    ['git-branch','Maths route awareness','AA and AI treated as two different subjects — because they are.'],
+    ['pen-line','EE milestone tracker','Word-count goals and supervisor check-ins from zero to 4,000.'],
+    ['award','The 45 tracker','Subject-by-subject targets with the TOK + EE core bonus always in view.']
+  ],
+  subjects:['Language A: Literature','Language A: Lang & Lit','Language B','ab initio (SL)','History','Geography','Economics','Psychology','Global Politics','Philosophy','Business Management','Biology','Chemistry','Physics','Computer Science','Design Technology','ESS','Maths: AA','Maths: AI','Visual Arts','Music','Theatre','Film']
+}];
+const byId = id => CUR.find(c=>c.id===id);
+
+/* ================= Pulse-path generator ================= */
+function pulsePath(pts, base){
+  let d = `M ${pts[0].x-30} ${base}`;
+  for(const p of pts){
+    const h=p.h;
+    d += ` L ${p.x-7} ${base}`;
+    if(h>2){
+      d += ` L ${p.x-3} ${base-h*0.22} L ${p.x} ${base-h} L ${p.x+3} ${base+h*0.1}`;
+    }
+    d += ` L ${p.x+7} ${base}`;
+  }
+  d += ` L ${pts[pts.length-1].x+30} ${base}`;
+  return d;
+}
+function animateStroke(p, dur, delay){
+  if(RM){ return; }
+  const L=p.getTotalLength();
+  p.style.strokeDasharray=L; p.style.strokeDashoffset=L;
+  p.getBoundingClientRect();
+  p.style.transition=`stroke-dashoffset ${dur}ms cubic-bezier(.55,.1,.25,1) ${delay}ms`;
+  p.style.strokeDashoffset='0';
+}
+
+/* ================= Hero ECG ================= */
+(function heroEcg(){
+  const base=105, tall=62, small=16, mid=22;
+  const pts=[
+    {x:70,h:small},{x:135,h:small},{x:200,h:mid},{x:258,h:small},
+    {x:320,h:tall,label:'UNEB'},
+    {x:388,h:small},{x:448,h:mid},{x:508,h:small},{x:568,h:small},{x:618,h:small},
+    {x:655,h:tall,label:'CAMBRIDGE'},
+    {x:723,h:small},{x:783,h:mid},{x:843,h:small},{x:902,h:small},
+    {x:985,h:tall,label:'IB'},
+    {x:1053,h:small},{x:1112,h:mid}
+  ];
+  const wrap=$('#heroEcg');
+  wrap.innerHTML=`<svg viewBox="0 0 1200 150">
+    <line class="ecg-base" x1="10" y1="${base}" x2="1190" y2="${base}"/>
+    <path class="ecg-path" id="ecgPath" d="${pulsePath(pts,base)}" vector-effect="non-scaling-stroke" vectorEffect="non-scaling-stroke"/>
+    ${pts.filter(p=>p.label).map(p=>`<text class="ecg-lbl" x="${p.x}" y="${base-tall-16}" text-anchor="middle">${p.label}</text>`).join('')}
+    <circle id="ecgDot" r="7"/>
+  </svg>`;
+  const path=$('#ecgPath'), dot=$('#ecgDot');
+  animateStroke(path,1600,300);
+  setTimeout(()=>wrap.classList.add('go'),300);
+  // traveling dot
+  let running=false, raf=null, t0=null;
+  const L=path.getTotalLength();
+  const speed=9000;
+  function sizeDot(){
+    const sc=wrap.clientWidth/1200;
+    dot.setAttribute('r', Math.max(5,Math.min(9, 4.6/sc)).toFixed(1));
+  }
+  function frame(ts){
+    if(!running){raf=null;return;}
+    if(t0===null)t0=ts;
+    const t=((ts-t0)%speed)/speed;
+    const pt=path.getPointAtLength(t*L);
+    dot.setAttribute('cx',pt.x); dot.setAttribute('cy',pt.y);
+    raf=requestAnimationFrame(frame);
+  }
+  function set(on){
+    if(RM) return;
+    if(on===running)return;
+    running=on;
+    if(on){ dot.classList.add('show'); sizeDot(); t0=null; if(!raf) raf=requestAnimationFrame(frame); }
+  }
+  setTimeout(()=>set(true), 1700);
+  new IntersectionObserver(e=>set(e[0].isIntersecting),{threshold:.1}).observe(wrap);
+  addEventListener('resize',()=>{ if(dot.classList.contains('show')) sizeDot(); });
+})();
+
+/* ================= Marquee ================= */
+(function marquee(){
+  const items=[
+    ['PLE','English · 2023'],['UCE','Biology · Paper 2 · new CBC'],['UACE','Physics · PCM'],
+    ['IGCSE','Maths 0580 · Extended'],['IB HL','Maths AA · May 2024'],['PLE','Integrated Science · 2022'],
+    ['Checkpoint','Primary · English'],['A Level','Chemistry 9701'],['IB TOK','Essay prompts'],
+    ['UCE','Entrepreneurship · project'],['MYP','Personal Project'],['Cambridge','Coordinated Sciences']
+  ];
+  const html=items.map(([a,b])=>`<span class="mq-item"><em>${a}</em>${b}</span>`).join('');
+  $('#mqA').innerHTML=html; $('#mqB').innerHTML=html;
+})();
+
+/* ================= Explorer ================= */
+const explBody=$('#explBody'), traceBox=$('#traceBox'), traceIn=$('#traceIn'), pop=$('#nodePop');
+const state={cur:null, layout:[], sel:0};
+const H={exam:74, optional:46, stage:26};
+const KINDLBL={exam:'National exam', optional:'Optional checkpoint', stage:'Class stage'};
+
+function layoutNodes(cur){
+  const n=cur.nodes.length, pad=70, step=(1000-2*pad)/(n-1);
+  return cur.nodes.map((nd,i)=>({...nd, x:pad+i*step, h:H[nd.kind]||26}));
+}
+function badgeSVG(nd){
+  const tip=118-nd.h, x=nd.x, b=nd.badge;
+  const bw=Math.max(46, b.length*7.8+26);
+  const by=tip-42;
+  return `<g class="badge ${nd.kind}">
+    <rect x="${(x-bw/2).toFixed(1)}" y="${by}" width="${bw.toFixed(1)}" height="27" rx="13.5"/>
+    <text x="${x}" y="${by+18}" text-anchor="middle">${b}</text>
+    <line class="conn" x1="${x}" y1="${by+27}" x2="${x}" y2="${tip-7}"/>
+  </g>`;
+}
+function nodeSVG(nd,i,sel){
+  const tip=118-nd.h, x=nd.x;
+  return `<g class="node${i===sel?' sel':''}" data-i="${i}" tabindex="0" role="button" aria-label="${nd.name}${nd.sub?', '+nd.sub:''}">
+    ${nd.kind!=='stage'?badgeSVG(nd):''}
+    ${nd.kind==='exam'?`<circle class="mk e" cx="${x}" cy="${tip}" r="4.5"/>`:''}
+    ${nd.kind==='optional'?`<circle class="mk o" cx="${x}" cy="${tip}" r="4"/>`:''}
+    <circle class="ring" cx="${x}" cy="${tip}" r="11"/>
+    <text class="name" x="${x}" y="152" text-anchor="middle">${nd.name}</text>
+    ${nd.sub?`<text class="sub" x="${x}" y="172" text-anchor="middle">${nd.sub}</text>`:''}
+    <rect class="hit" x="${x-33}" y="0" width="66" height="190"/>
+  </g>`;
+}
+function buildTrace(cur, sel){
+  state.layout=layoutNodes(cur);
+  const d=pulsePath(state.layout.map(n=>({x:n.x,h:n.h})),118);
+  traceBox.innerHTML=`<svg class="trace-svg" viewBox="0 0 1000 190">
+    <line class="base" x1="14" y1="118" x2="986" y2="118"/>
+    <path class="trace" d="${d}" vector-effect="non-scaling-stroke"/>
+    ${state.layout.map((n,i)=>nodeSVG(n,i,sel)).join('')}
+  </svg>`;
+  const path=traceBox.querySelector('.trace');
+  animateStroke(path,1100,60);
+  traceBox.querySelectorAll('.node').forEach((g,i)=>{
+    g.style.transitionDelay=(RM?0:140+i*36)+'ms';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>g.classList.add('show')));
+  });
+  traceBox.querySelectorAll('.node').forEach(g=>{
+    g.addEventListener('click',()=>selectNode(+g.dataset.i,true));
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();selectNode(+g.dataset.i,true);} });
+  });
+  traceBox.querySelector('svg').addEventListener('click',e=>{ if(!e.target.closest('.node')) hidePop(); });
+}
+function hidePop(){ pop.classList.remove('show'); }
+function placePop(){
+  const w=traceIn.clientWidth, sc=w/1000;
+  const x=state.layout[state.sel].x*sc;
+  const pw=pop.offsetWidth;
+  let left=Math.min(Math.max(x-pw/2,8), Math.max(8,w-pw-8));
+  pop.style.left=left+'px';
+  pop.style.setProperty('--ax',(x-left)+'px');
+}
+function selectNode(i,user){
+  state.sel=i;
+  traceBox.querySelectorAll('.node').forEach((g,k)=>g.classList.toggle('sel',k===i));
+  const n=state.layout[i];
+  $('#popKind').textContent=`${state.cur.name} — ${KINDLBL[n.kind]}`;
+  $('#popTitle').textContent = n.kind==='stage' ? `${n.name}${n.sub?' · '+n.sub:''}` : `${n.name} · ${n.full}`;
+  $('#popBody').textContent=n.note;
+  $('#popMeta').innerHTML=(n.meta||[]).map(m=>{const ix=m.indexOf(':');return `<li><b>${m.slice(0,ix)}</b><span>${m.slice(ix+1).trim()}</span></li>`;}).join('');
+  placePop();
+  pop.classList.add('show');
+  if(user){
+    const cont=$('.trace-scroll');
+    if(cont.scrollWidth>cont.clientWidth+8){
+      const x=state.layout[i].x*(traceIn.clientWidth/1000);
+      cont.scrollTo({left:x-cont.clientWidth/2,behavior:'smooth'});
+    }
+  }
+}
+function renderExplorer(cur){
+  state.cur=cur;
+  explBody.classList.remove('in');
+  $('#tabIntro').textContent=cur.intro;
+  $('#factsBox').innerHTML=cur.facts.map(([k,v])=>`<div class="fact"><b>${k}</b><span>${v}</span></div>`).join('');
+  $('#appBox').innerHTML=cur.inApp.map(([ic,t,d])=>`<div class="g-row"><span class="g-ic"><i data-lucide="${ic}"></i></span><span><b>${t}</b><small>${d}</small></span></div>`).join('');
+  const shown=cur.subjects.slice(0,16);
+  $('#subjBox').innerHTML=shown.map(s=>`<span class="chip">${s}</span>`).join('')
+    + (cur.subjects.length>16?`<span class="chip more">+ ${cur.subjects.length-16} more in the app</span>`:'');
+  let sel=cur.nodes.findIndex(n=>n.kind==='exam'); if(sel<0) sel=0;
+  buildTrace(cur,sel);
+  icons();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{explBody.classList.add('in'); selectNode(sel,false);}));
+}
+const tabs=$$('.tab');
+function switchTab(id){
+  tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.id===id)));
+  renderExplorer(byId(id));
+}
+tabs.forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.id)));
+renderExplorer(byId('uneb'));
+addEventListener('resize',()=>{ if(pop.classList.contains('show')) placePop(); });
+
+/* goto-tab links (hero coverage + footer) */
+ $$('[data-go]').forEach(el=>el.addEventListener('click',e=>{
+  e.preventDefault();
+  switchTab(el.dataset.go);
+  $('#explore').scrollIntoView({behavior:RM?'auto':'smooth'});
+}));
+
+/* ================= Reveal ================= */
+const revIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in');revIO.unobserve(e.target);} }),{threshold:.12});
+ $$('.rv').forEach(el=>revIO.observe(el));
+
+/* ================= Features scrollspy + phone ================= */
+(function features(){
+  const feats=$$('.feat'), screens=$$('.scr'), bis=$$('.ph-bar .bi');
+  function activate(i){
+    feats.forEach((f,k)=>f.classList.toggle('on',k===i));
+    screens.forEach((s,k)=>s.classList.toggle('active',k===i));
+    bis.forEach((b,k)=>b.classList.toggle('active',k===i));
+  }
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting) activate(+e.target.dataset.s); });
+  },{rootMargin:'-42% 0px -42% 0px'});
+  feats.forEach(f=>io.observe(f));
+})();
+
+/* ================= Stats count-up ================= */
+(function stats(){
+  const box=$('.stats');
+  const io=new IntersectionObserver(es=>{
+    if(!es[0].isIntersecting) return;
+    io.disconnect();
+    $$('.stats .n').forEach(el=>{
+      const target=+el.dataset.n, t0=performance.now(), dur=RM?1:1500;
+      (function tick(now){
+        const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+        el.textContent=Math.round(target*e).toLocaleString('en-US');
+        if(p<1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  },{threshold:.4});
+  io.observe(box);
+})();
+
+/* ================= FAQ ================= */
+ $$('.faq-item').forEach(item=>{
+  const q=item.querySelector('.faq-q');
+  q.addEventListener('click',()=>{
+    const open=item.classList.contains('open');
+    $$('.faq-item.open').forEach(o=>{o.classList.remove('open');o.querySelector('.faq-q').setAttribute('aria-expanded','false');});
+    if(!open){ item.classList.add('open'); q.setAttribute('aria-expanded','true'); }
+  });
+});
+
+/* ================= Toast ================= */
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast';
+  t.innerHTML=`<i data-lucide="info"></i><span>${msg}</span>`;
+  $('#toasts').appendChild(t); icons();
+  requestAnimationFrame(()=>t.classList.add('in'));
+  setTimeout(()=>{ t.classList.remove('in'); setTimeout(()=>t.remove(),380); },3600);
+}
+ $$('[data-soon]').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  toast(a.dataset.msg||'That page isn’t built yet — the waitlist is open though.');
+}));
+
+/* ================= Waitlist form ================= */
+(function waitlist(){
+  const form=$('#wlForm'), btn=$('#wlBtn'), done=$('#wlDone');
+  const name=$('#wlName'), email=$('#wlEmail'), cur=$('#wlCur');
+  const F={name:$('#fName'),email:$('#fEmail'),cur:$('#fCur')};
+  [name,email].forEach(el=>el.addEventListener('input',()=>el.closest('.field').classList.remove('err')));
+  cur.addEventListener('change',()=>F.cur.classList.remove('err'));
+  const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const CURMAP={uneb:'UNEB',cambridge:'Cambridge',ib:'IB',unsure:'every curriculum'};
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    let ok=true;
+    if(name.value.trim().length<2){F.name.classList.add('err');ok=false;}
+    if(!emailOk(email.value.trim())){F.email.classList.add('err');ok=false;}
+    if(!cur.value){F.cur.classList.add('err');ok=false;}
+    if(!ok) return;
+    btn.classList.add('loading'); btn.disabled=true;
+    setTimeout(()=>{
+      btn.classList.remove('loading'); btn.disabled=false;
+      const c=parseInt(localStorage.getItem('pulse_wl')||'0',10)+1;
+      localStorage.setItem('pulse_wl',String(c));
+      $('#doneEmail').textContent=email.value.trim();
+      $('#doneCur').textContent=CURMAP[cur.value]||'your cohort';
+      $('#donePos').textContent='#'+(241+c).toLocaleString('en-US');
+      form.style.display='none';
+      done.classList.add('show');
+      // mini ecg draw-in
+      const p=$('#miniEcg path'), L=p.getTotalLength();
+      p.style.strokeDasharray=L; p.style.strokeDashoffset=RM?0:L;
+      if(!RM){ p.getBoundingClientRect(); p.style.transition='stroke-dashoffset 1.3s cubic-bezier(.55,.1,.25,1) .2s'; p.style.strokeDashoffset='0'; }
+      toast('You’re on the list — spread the word.');
+    },900);
+  });
+  $('#wlAgain').addEventListener('click',()=>{
+    done.classList.remove('show');
+    form.style.display=''; form.reset();
+    name.focus();
+  });
+})();
+
+/* ================= Nav ================= */
+const header=$('#topNav'), burger=$('#burger');
+addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>12),{passive:true});
+burger.addEventListener('click',()=>{
+  const open=header.classList.toggle('open');
+  burger.setAttribute('aria-expanded',String(open));
+  $('.ic-m',burger).style.display=open?'none':'block';
+  $('.ic-x',burger).style.display=open?'block':'none';
+  document.body.style.overflow=open?'hidden':'';
+});
+ $$('#mMenu a').forEach(a=>a.addEventListener('click',()=>{
+  header.classList.remove('open'); document.body.style.overflow='';
+  $('.ic-m',burger).style.display='block'; $('.ic-x',burger).style.display='none';
+}));
+
+icons();
+})();
+</script>
+</body>
+</html>

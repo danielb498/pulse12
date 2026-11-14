@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in — Pulse</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161511'/%3E%3Cpath d='M4 18h6l3-10 5 20 4-12 2 4h5' fill='none' stroke='%2335D99C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#070a09;--ink:#eef5f1;--ink-2:rgba(238,245,241,.82);--muted:rgba(238,245,241,.6);--line:rgba(255,255,255,.13);--line-2:rgba(255,255,255,.22);--glass:rgba(8,20,15,.62);--field:rgba(3,8,6,.5);--orange:#35d99c;--orange-2:#4fe4ab;--amber:#35d99c;--rose:#ff8f8f;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font:15px/1.5 var(--font);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh;position:relative;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:6px}
+svg.icon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+::selection{background:rgba(53,217,156,.35)}
+
+/* ---- backdrop: the landing's hero photo (../assets/hero.jpg), grid lines and arc ---- */
+.scene{position:fixed;inset:0;z-index:-2;background:#06130e url(../assets/hero.jpg) 70% 50%/cover no-repeat}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,9,.74) 0%,rgba(7,10,9,.3) 32%,rgba(7,10,9,.34) 68%,rgba(7,10,9,.78) 100%)}
+
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lines{position:fixed;left:0;right:0;top:72px;bottom:0;z-index:-1;pointer-events:none}
+.lines .wrap{position:relative;max-width:1180px;height:100%;margin:0 auto}
+.lines i{position:absolute;background:var(--line)}
+.lines .v1{left:22%;top:0;bottom:0;width:1px}
+.lines .v2{right:22%;top:0;bottom:0;width:1px}
+.lines .h1{left:-50vw;right:-50vw;top:calc(100% - 13vh);height:1px}
+.lines .circle{left:50%;top:calc(100% - 13vh);width:min(880px,70vw);height:min(880px,70vw);transform:translateX(-50%);background:none;border:1px solid var(--line);border-radius:50%}
+
+/* ---- top bar ---- */
+.top{position:relative;z-index:1;height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(16px,3vw,40px);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(7,10,9,.35),rgba(7,10,9,0))}
+.back{display:inline-flex;align-items:center;gap:8px;justify-self:start;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);transition:color .2s}
+.back:hover{color:#fff}
+.back svg{width:16px;height:16px;transition:transform .2s}
+.back:hover svg{transform:translateX(-2px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#fff}
+.brand svg{width:28px;height:28px}
+.pill{justify-self:end;display:inline-flex;align-items:center;height:38px;padding:0 20px;border-radius:999px;background:var(--orange);color:#062018;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-shadow:0 10px 30px -12px rgba(53,217,156,.7);transition:background .2s,transform .2s}
+.pill:hover{background:var(--orange-2);transform:translateY(-1px)}
+
+/* ---- card ---- */
+main{position:relative;z-index:1;flex:1;display:flex;align-items:flex-start;justify-content:center;padding:clamp(18px,6vh,64px) 20px 72px}
+.card{width:100%;max-width:448px;padding:38px 38px 30px;border-radius:24px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25);box-shadow:0 40px 90px -36px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08);animation:up .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:34px;line-height:1.12;letter-spacing:-.02em;font-weight:300;text-align:center;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.sub{text-align:center;color:var(--muted);margin-top:10px;font-size:15px}
+.sub a,.foot a{color:var(--amber);font-weight:600}
+.sub a:hover,.foot a:hover{text-decoration:underline;text-underline-offset:4px}
+
+.tag{text-align:center;color:var(--muted);margin-top:10px;font-size:15px}
+.sub.switch{margin-top:18px;font-size:14px}
+.social{margin-top:22px}
+.divider{display:flex;align-items:center;gap:12px;margin:0 0 16px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.tiles{display:flex;justify-content:center;gap:14px}
+.tile{width:84px;height:54px;border-radius:14px;background:#fff;color:#000;border:1px solid rgba(255,255,255,.6);display:grid;place-items:center;box-shadow:0 10px 26px -14px rgba(0,0,0,.8);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .15s}
+.tile svg{width:22px;height:22px}
+.tile:hover{transform:translateY(-3px);box-shadow:0 18px 34px -14px rgba(0,0,0,.9),0 0 0 4px rgba(53,217,156,.18)}
+.tile:active{transform:translateY(-1px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.social .msg{margin-top:14px}
+
+.field{margin-top:16px}
+#form{margin-top:26px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.field .row{display:flex;justify-content:space-between;align-items:baseline}
+.field .row a{font-size:13px;color:var(--muted);font-weight:500;transition:color .15s}
+.field .row a:hover{color:var(--amber)}
+.in{position:relative}
+.field input,.field select{width:100%;height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line-2);background:var(--field);color:var(--ink);outline:0;font-size:15px;transition:border-color .15s,box-shadow .15s,background .15s;appearance:none;-webkit-appearance:none}
+.field input::placeholder{color:rgba(238,245,241,.35)}
+.field select{background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9b4ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/16px;padding-right:40px}
+.field select option{background:#0f1713;color:var(--ink)}
+.field input:focus,.field select:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(53,217,156,.18);background:rgba(3,8,6,.68)}
+.field.bad input,.field.bad select{border-color:var(--rose)}
+.field .hint{display:none;font-size:12.5px;color:var(--rose);margin-top:6px}
+.field.bad .hint{display:block}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px #0f1713 inset;caret-color:var(--ink);transition:background-color 9999s}
+.eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.eye:hover{background:rgba(255,255,255,.08);color:#fff}
+.in input{padding-right:46px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;border-radius:999px;background:var(--orange);color:#062018;font-weight:700;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;margin-top:22px;box-shadow:0 12px 30px -12px rgba(53,217,156,.75);transition:background .2s,transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,opacity .15s}
+.btn:hover{background:var(--orange-2);transform:translateY(-1px);box-shadow:0 16px 34px -12px rgba(53,217,156,.9)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.btn .spin{width:16px;height:16px;border:2px solid rgba(6,32,24,.3);border-top-color:#062018;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn.busy .spin{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg{margin-top:16px;padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.45;display:none;border:1px solid transparent}
+.msg.show{display:block}
+.msg.err{background:rgba(255,143,143,.13);border-color:rgba(255,143,143,.28);color:#ffc4c4}
+.msg.ok{background:rgba(53,217,156,.13);border-color:rgba(53,217,156,.28);color:#bff3dd}
+.foot{text-align:center;margin-top:22px;font-size:14px;color:var(--muted)}
+.legal{text-align:center;font-size:12.5px;color:var(--muted);margin-top:26px;line-height:1.5}
+.done{text-align:center;padding-top:8px}
+.done .ok-ic{width:56px;height:56px;border-radius:50%;background:rgba(53,217,156,.14);border:1px solid rgba(53,217,156,.3);color:var(--amber);display:grid;place-items:center;margin:0 auto 18px;box-shadow:0 0 40px rgba(53,217,156,.25)}
+.done p{color:var(--muted);margin-top:8px}
+.done .btn{margin-top:24px}
+.done .ok-ic.wait{background:transparent;border-color:transparent}
+.done .ring{width:40px;height:40px;border-radius:50%;border:3px solid rgba(53,217,156,.22);border-top-color:var(--amber);animation:spin .8s linear infinite;display:block}
+.tile.busy{opacity:.55;pointer-events:none}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2);box-shadow:none}
+.ghost:hover{background:rgba(255,255,255,.07);box-shadow:none}
+
+/* ---- corner notes (desktop only) ---- */
+.corner{position:fixed;bottom:26px;z-index:1;display:flex;align-items:center;gap:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.corner.l{left:clamp(16px,3vw,40px)}
+.corner.r{right:clamp(16px,3vw,40px)}
+.corner svg{width:64px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(53,217,156,.6))}
+.corner b{font-weight:600;color:var(--ink-2)}
+.corner i{font-style:normal;opacity:.5}
+
+@media (max-width:1060px){.corner{display:none}}
+@media (max-width:560px){
+  .top{grid-template-columns:auto 1fr auto;height:64px}
+  .back span{display:none}
+  .brand{justify-self:center}
+  .lines .v1{left:12%}.lines .v2{right:12%}
+  main{padding:14px 14px 56px}
+  .card{padding:28px 20px 24px;border-radius:20px}
+  h1{font-size:29px}
+}
+@media (prefers-reduced-motion:reduce){.card{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true"></div>
+<div class="lines" aria-hidden="true"><div class="wrap"><i class="v1"></i><i class="v2"></i><i class="h1"></i><i class="circle"></i></div></div>
+
+<header class="top">
+  <a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Back to Pulse</span></a>
+  <a class="brand" href="../" aria-label="Pulse home">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#062018" stroke="rgba(255,255,255,.14)"/><path d="M5 18h5l3-10 5 20 4-12 2 4h7" stroke="#35d99c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Pulse
+  </a>
+  <a class="pill" id="navAlt" href="?mode=signup" data-mode="signup">Sign up</a>
+</header>
+
+<main>
+  <div class="card" id="card">
+
+    <!-- ===== Log in / Sign up ===== -->
+    <section id="viewMain">
+      <h1 id="title">Welcome back</h1>
+      <p class="tag" id="tagline">Log in to pick up where you left off.</p>
+
+      <form id="form" novalidate>
+        <div class="field" id="fName" hidden>
+          <label for="name">Your name</label>
+          <input id="name" autocomplete="name" placeholder="Even a first name works">
+          <div class="hint">Tell us your name.</div>
+        </div>
+        <div class="field" id="fEmail">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@school.ac.ug">
+          <div class="hint">That email doesn't look right.</div>
+        </div>
+        <div class="field" id="fPass">
+          <div class="row"><label for="password">Password</label><a href="?mode=forgot" data-mode="forgot" id="forgotLink">Forgot password?</a></div>
+          <div class="in">
+            <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+            <button class="eye" type="button" id="eye" aria-label="Show password"><svg class="icon"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="hint" id="passHint">Use at least 8 characters.</div>
+        </div>
+        <div class="field" id="fCurr" hidden>
+          <label for="curriculum">Curriculum</label>
+          <select id="curriculum"><option value="">Choose a curriculum…</option><option>UNEB</option><option>Cambridge</option><option>IB</option><option>Not sure / more than one</option></select>
+          <div class="hint">Pick a path — "Not sure" counts too.</div>
+        </div>
+        <div class="msg" id="msg" role="alert"></div>
+        <button class="btn" id="submit" type="submit"><span class="spin" aria-hidden="true"></span><span id="submitLabel">Log in</span></button>
+      </form>
+      <p class="sub switch" id="subtitle">New to Pulse? <a href="?mode=signup" data-mode="signup">Create an account</a></p>
+
+      <div class="social" id="oauthWrap" hidden>
+        <div class="divider">or continue with</div>
+        <div class="tiles">
+          <button class="tile" id="googleBtn" type="button" title="Continue with Google" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.6V6.7H1.4a12 12 0 0 0 0 10.8l3.9-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.7l3.9 3.1c1-2.9 3.6-5 6.7-5z"/></svg><span class="sr" id="googleLabel">Continue with Google</span></button>
+          <button class="tile apple" id="appleBtn" type="button" title="Continue with Apple" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.73c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.04-1.65-1.3-.13-2.53.76-3.19.76-.66 0-1.67-.74-2.75-.72-1.41.02-2.72.82-3.45 2.09-1.47 2.55-.38 6.33 1.06 8.4.7 1.01 1.53 2.15 2.63 2.11 1.06-.04 1.46-.68 2.73-.68 1.28 0 1.64.68 2.75.66 1.14-.02 1.86-1.03 2.55-2.05.8-1.17 1.13-2.31 1.15-2.37-.03-.01-2.21-.85-2.24-3.39zM14.28 6.55c.58-.71.98-1.69.87-2.67-.84.03-1.86.56-2.46 1.27-.54.62-1.01 1.62-.89 2.58.94.07 1.9-.48 2.48-1.18z"/></svg><span class="sr" id="appleLabel">Continue with Apple</span></button>
+        </div>
+        <div class="msg" id="msgSocial" role="alert"></div>
+      </div>
+      <p class="legal">Pulse is in early access. Guides are for orientation, not certification — always confirm syllabuses with your school or exam board.</p>
+    </section>
+
+    <!-- ===== Forgot password ===== -->
+    <section id="viewForgot" hidden>
+      <h1>Reset your password</h1>
+      <p class="sub">Enter your email and we'll send you a link to choose a new one.</p>
+      <form id="forgotForm" novalidate>
+        <div class="field" id="fEmail2">
+          <label for="email2">Email</label>
+          <input id="email2" type="email" autocomplete="email" inputmode="email" placeholder="you@school.ac.ug">
+          <div class="hint">That email doesn't look right.</div>
+        </div>
+        <div class="msg" id="msg2" role="alert"></div>
+        <button class="btn" id="submit2" type="submit"><span class="spin" aria-hidden="true"></span><span>Send reset link</span></button>
+      </form>
+      <p class="foot"><a href="?mode=login" data-mode="login">Back to log in</a></p>
+    </section>
+
+    <!-- ===== Check your email ===== -->
+    <section id="viewBusy" hidden>
+      <div class="done">
+        <div class="ok-ic wait"><i class="ring"></i></div>
+        <h1>Signing you in…</h1>
+        <p id="busyText">Just a moment while we finish with your account.</p>
+      </div>
+    </section>
+
+    <section id="viewSent" hidden>
+      <div class="done">
+        <div class="ok-ic"><svg class="icon" style="width:22px;height:22px"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h1>Check your email</h1>
+        <p id="sentText">We've sent a link to your inbox.</p>
+        <a class="btn ghost" href="?mode=login" data-mode="login">Back to log in</a>
+      </div>
+    </section>
+
+    <!-- ===== Choose a new password (arrived from the email link) ===== -->
+    <section id="viewReset" hidden>
+      <h1>Choose a new password</h1>
+      <p class="sub">You're signed in from the reset link — set a new password to finish.</p>
+      <form id="resetForm" novalidate>
+        <div class="field" id="fNew">
+          <label for="newPass">New password</label>
+          <div class="in"><input id="newPass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+          <div class="hint">Use at least 8 characters.</div>
+        </div>
+        <div class="field" id="fNew2">
+          <label for="newPass2">Confirm password</label>
+          <div class="in"><input id="newPass2" type="password" autocomplete="new-password" placeholder="Type it again"></div>
+          <div class="hint">Those passwords don't match.</div>
+        </div>
+        <div class="msg" id="msg3" role="alert"></div>
+        <button class="btn" id="submit3" type="submit"><span class="spin" aria-hidden="true"></span><span>Save and continue</span></button>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<div class="corner l" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M1 10h18l3-5 5 12 4-11 3 6 2-2h27"/></svg><b>Three curricula.</b><i>One heartbeat.</i></div>
+<div class="corner r" aria-hidden="true"><b>UNEB</b><i>·</i><b>Cambridge</b><i>·</i><b>IB</b></div>
+
+<script src="../vendor/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+(async () => {
+'use strict';
+const CFG = window.PULSE_CONFIG;
+const $ = s => document.querySelector(s);
+
+/* ---- coming back from Google / Apple? Supabase sends us back here with either tokens or an error in the URL.
+   Read both before the client is created (it cleans the hash when it picks the session up). ---- */
+const retHash = new URLSearchParams(location.hash.replace(/^#/, ''));
+const retQuery = new URLSearchParams(location.search);
+const oauthReturn = {
+  tokens: retHash.has('access_token') && !/type=recovery/.test(location.hash),
+  error: retHash.get('error_description') || retQuery.get('error_description') || retHash.get('error') || retQuery.get('error') || '',
+  code: retHash.get('error_code') || retQuery.get('error_code') || '',
+};
+const sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+
+/* ---- where to go afterwards (relative paths only) ---- */
+const params = new URLSearchParams(location.search);
+const rawNext = params.get('next') || 'app';
+const nextPath = /^[a-z0-9_\-\/]+$/i.test(rawNext) ? rawNext.replace(/^\/+/, '') : 'app';
+const NEXT = new URL('../' + nextPath + (nextPath.endsWith('/') ? '' : '/'), location.href).href;
+const HERE = new URL('./', location.href).href;
+const RETURN_HERE = HERE + (nextPath !== 'app' ? '?next=' + encodeURIComponent(nextPath) : '');   // where Google / Apple send the student back to
+const goNext = () => location.replace(NEXT);
+
+/* ---- views ---- */
+const views = { main: $('#viewMain'), forgot: $('#viewForgot'), sent: $('#viewSent'), reset: $('#viewReset'), busy: $('#viewBusy') };
+let mode = 'login';
+function show(v) { Object.entries(views).forEach(([k, el]) => el.hidden = k !== v); }
+function setMode(m) {
+  mode = m === 'signup' ? 'signup' : 'login';
+  const su = mode === 'signup';
+  document.title = (su ? 'Sign up' : 'Log in') + ' — Pulse';
+  $('#title').textContent = su ? 'Create your account' : 'Welcome back';
+  $('#tagline').textContent = su ? 'Free while Pulse is in beta — no card needed.' : 'Log in to pick up where you left off.';
+  $('#subtitle').innerHTML = su ? 'Already have an account? <a href="?mode=login" data-mode="login">Log in</a>' : 'New to Pulse? <a href="?mode=signup" data-mode="signup">Create an account</a>';
+  $('#submitLabel').textContent = su ? 'Create account' : 'Log in';
+  const alt = $('#navAlt'); alt.textContent = su ? 'Log in' : 'Sign up'; alt.dataset.mode = su ? 'login' : 'signup'; alt.href = '?mode=' + (su ? 'login' : 'signup');
+  $('#googleLabel').textContent = su ? 'Sign up with Google' : 'Continue with Google';
+  $('#appleLabel').textContent = su ? 'Sign up with Apple' : 'Continue with Apple';
+  $('#googleBtn').title = $('#googleLabel').textContent; $('#appleBtn').title = $('#appleLabel').textContent;
+  $('#fName').hidden = !su; $('#fCurr').hidden = !su; $('#forgotLink').hidden = su;
+  $('#password').autocomplete = su ? 'new-password' : 'current-password';
+  $('#passHint').textContent = su ? `Use at least ${CFG.minPassword} characters.` : 'Enter your password.';
+  hide($('#msg')); show('main');
+  history.replaceState(null, '', '?mode=' + mode + (params.get('next') ? '&next=' + encodeURIComponent(params.get('next')) : ''));
+}
+// in-page navigation between modes
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-mode]'); if (!a) return;
+  e.preventDefault();
+  const m = a.dataset.mode;
+  if (m === 'forgot') { show('forgot'); $('#email2').value = $('#email').value; setTimeout(() => $('#email2').focus(), 30); }
+  else setMode(m);
+});
+
+/* ---- helpers ---- */
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+function flag(id, bad) { $(id).classList.toggle('bad', !!bad); return !bad; }
+function note(el, text, kind) { el.textContent = text; el.className = 'msg show ' + kind; }
+function hide(el) { el.className = 'msg'; }
+function busy(btn, on) { btn.disabled = on; btn.classList.toggle('busy', on); }
+function friendly(err) {
+  const m = (err && err.message) || 'Something went wrong. Please try again.';
+  if (/invalid login credentials/i.test(m)) return 'That email and password don\'t match. Try again, or reset your password.';
+  if (/already registered|already been registered/i.test(m)) return 'There\'s already an account with this email — log in instead.';
+  if (/rate limit|too many/i.test(m)) return 'Too many attempts for now — please wait a few minutes and try again.';
+  if (/provider is not enabled|unsupported provider/i.test(m)) return 'That sign-in method isn\'t switched on yet — please use email for now.';
+  if (/access_denied|denied|cancel/i.test(m)) return 'Sign-in was cancelled — nothing happened. Try again when you\'re ready.';
+  if (/error getting user email|email.*(not|no).*provider|no email/i.test(m)) return 'We couldn\'t get an email address from that account — allow email sharing, or sign up with your email instead.';
+  if (/multiple accounts|identity already|already linked/i.test(m)) return 'That account is already linked to another Pulse login — log in the way you originally signed up.';
+  if (/flow state|code verifier|invalid request: both auth code/i.test(m)) return 'That sign-in link has expired — please try again.';
+  if (/email not confirmed/i.test(m)) return 'Please confirm your email first — check your inbox for the link.';
+  if (/password should be at least/i.test(m)) return `Use at least ${CFG.minPassword} characters.`;
+  if (/failed to fetch|network/i.test(m)) return 'Can\'t reach the server — check your connection and try again.';
+  return m;
+}
+
+/* ---- already signed in? straight through (unless we're here to reset a password) ---- */
+let recovering = false;
+sb.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') { recovering = true; show('reset'); setTimeout(() => $('#newPass').focus(), 30); }
+});
+const isRecoveryUrl = /type=recovery/.test(location.hash) || params.get('type') === 'recovery';
+if (oauthReturn.tokens) show('busy');                                   // tokens in the URL → the client is picking the session up
+const { data: { session } } = await sb.auth.getSession();
+if (session && !recovering && !isRecoveryUrl) { goNext(); return; }
+if (isRecoveryUrl) { recovering = true; show('reset'); }
+else setMode(params.get('mode'));
+if (params.get('mode') === 'forgot') show('forgot');
+if (oauthReturn.error || oauthReturn.tokens) {                            // came back from a provider without a usable session
+  show('main');
+  const msg = oauthReturn.error ? friendly({ message: oauthReturn.error + (oauthReturn.code ? ' (' + oauthReturn.code + ')' : '') })
+                                : 'That sign-in didn\'t complete — please try again.';
+  note($('#msgSocial'), msg, 'err');
+  history.replaceState(null, '', location.pathname + (params.get('mode') ? '?mode=' + params.get('mode') : ''));   // tidy the URL
+}
+
+/* ---- Google / Apple ----
+   The tiles are shown for every provider listed in config.js. Each one is checked against Supabase's
+   public settings: enabled → real OAuth redirect; not enabled yet → a friendly note instead of a dead end.
+   Set alwaysShowProviders:false in config.js to hide a provider until it is switched on. ---- */
+const OAUTH = { google: $('#googleBtn'), apple: $('#appleBtn') };
+const NAMES = { google: 'Google', apple: 'Apple' };
+const enabled = {};
+(async () => {
+  const wanted = CFG.providers.filter(p => OAUTH[p]);
+  if (!wanted.length) return;
+  const always = CFG.alwaysShowProviders !== false;
+  const apply = () => {
+    wanted.forEach(p => { OAUTH[p].hidden = !(always || enabled[p]); });
+    $('#oauthWrap').hidden = !wanted.some(p => always || enabled[p]);
+  };
+  apply();
+  try {
+    const r = await fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseKey } });
+    const on = (await r.json()).external || {};
+    wanted.forEach(p => { enabled[p] = !!on[p]; });
+    apply();
+  } catch (e) { console.warn('[pulse] could not read auth settings', e); }
+})();
+Object.entries(OAUTH).forEach(([provider, btn]) => btn.addEventListener('click', async () => {
+  hide($('#msgSocial')); hide($('#msg'));
+  if (enabled[provider] === false) { note($('#msgSocial'), `${NAMES[provider]} sign-in isn't switched on yet — please use your email for now.`, 'err'); return; }
+  btn.classList.add('busy'); note($('#msgSocial'), `Taking you to ${NAMES[provider]}…`, 'ok');
+  const options = { redirectTo: RETURN_HERE };
+  if (provider === 'google') options.queryParams = { prompt: 'select_account' };   // let students on a shared phone pick the right account
+  const { error } = await sb.auth.signInWithOAuth({ provider, options });
+  if (error) { btn.classList.remove('busy'); note($('#msgSocial'), friendly(error), 'err'); }
+}));
+
+/* ---- show / hide password ---- */
+$('#eye').addEventListener('click', () => {
+  const p = $('#password'), showing = p.type === 'text';
+  p.type = showing ? 'password' : 'text'; $('#eye').setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+});
+
+/* ---- log in / sign up ---- */
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault(); hide($('#msg'));
+  const email = $('#email').value.trim(), password = $('#password').value, name = $('#name').value.trim(), curriculum = $('#curriculum').value;
+  const su = mode === 'signup';
+  let ok = flag('#fEmail', !emailOk(email));
+  ok = flag('#fPass', su ? password.length < CFG.minPassword : !password) && ok;
+  if (su) { ok = flag('#fName', name.length < 2) && ok; ok = flag('#fCurr', !curriculum) && ok; }
+  if (!ok) return;
+  const btn = $('#submit'); busy(btn, true);
+  try {
+    if (su) {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, curriculum }, emailRedirectTo: NEXT } });
+      if (error) throw error;
+      if (data.session) return goNext();
+      // Email confirmation is switched on in Supabase → tell them to check their inbox
+      $('#sentText').textContent = `We've sent a confirmation link to ${email}. Open it to finish creating your account.`;
+      show('sent');
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      goNext();
+    }
+  } catch (err) { note($('#msg'), friendly(err), 'err'); }
+  finally { busy(btn, false); }
+});
+
+/* ---- forgot ---- */
+$('#forgotForm').addEventListener('submit', async e => {
+  e.preventDefault(); hide($('#msg2'));
+  const email = $('#email2').value.trim();
+  if (!flag('#fEmail2', !emailOk(email))) return;
+  const btn = $('#submit2'); busy(btn, true);
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: HERE });
+    if (error) throw error;
+    $('#sentText').textContent = `If there's a Pulse account for ${email}, a reset link is on its way. It expires in an hour.`;
+    show('sent');
+  } catch (err) { note($('#msg2'), friendly(err), 'err'); }
+  finally { busy(btn, false); }
+});
+
+/* ---- set a new password ---- */
+$('#resetForm').addEventListener('submit', async e => {
+  e.preventDefault(); hide($('#msg3'));
+  const p1 = $('#newPass').value, p2 = $('#newPass2').value;
+  let ok = flag('#fNew', p1.length < CFG.minPassword); ok = flag('#fNew2', p1 !== p2) && ok;
+  if (!ok) return;
+  const btn = $('#submit3'); busy(btn, true);
+  try {
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) throw error;
+    history.replaceState(null, '', location.pathname);
+    goNext();
+  } catch (err) { note($('#msg3'), friendly(err), 'err'); }
+  finally { busy(btn, false); }
+});
+
+document.querySelectorAll('.field input, .field select').forEach(i => i.addEventListener('input', () => i.closest('.field').classList.remove('bad')));
+})();
+</script>
+</body>
+</html>

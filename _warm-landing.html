@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>Pulse — the study companion for UNEB, Cambridge and IB</title>
+<meta name="description" content="Pulse knows UNEB from P1 to S6, Cambridge from Primary to A Level, and the IB Diploma inside out — past papers, honest marking, revision plans and progress you can actually see.">
+<meta name="theme-color" content="#1a090d">
+<meta property="og:title" content="Pulse — Three curricula. One heartbeat.">
+<meta property="og:description" content="The study companion for UNEB, Cambridge and IB students. Free during beta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161511'/%3E%3Cpath d='M4 18h6l3-10 5 20 4-12 2 4h5' fill='none' stroke='%2335D99C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#1a090d;--bg-2:#210b10;--ink:#fbf1ea;--ink-2:rgba(251,241,234,.8);--muted:rgba(251,241,234,.62);--muted-2:rgba(251,241,234,.42);
+  --line:rgba(255,255,255,.13);--line-2:rgba(255,255,255,.24);--glass:rgba(70,18,30,.38);--glass-2:rgba(70,18,30,.62);--fill:rgba(255,255,255,.05);
+  --orange:#f08a2c;--orange-2:#ffa44f;--amber:#ffb061;--amber-soft:rgba(255,176,97,.16);--rose:#ff8f8f;--rose-soft:rgba(255,143,143,.14);--sky:#9ec5ff;--gold:#ffd166;
+  --wrap:1180px;--nav:72px;--stage:clamp(640px,86vh,820px);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;background:var(--bg)}
+body{font:16px/1.55 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,footer,.nav{position:relative;z-index:1}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:8px}
+::selection{background:rgba(240,138,44,.45)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3{font-weight:300;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(32px,4.2vw,52px);line-height:1.06;letter-spacing:-.03em}
+h3{font-size:20px;font-weight:400;letter-spacing:-.01em}
+p{text-wrap:pretty}
+.lbl{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 24px;border-radius:999px;background:var(--orange);color:#2a0d10;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;transition:background .2s,transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s;box-shadow:0 10px 30px -12px rgba(240,138,44,.7)}
+.btn:hover{background:var(--orange-2);transform:translateY(-1px);box-shadow:0 14px 34px -12px rgba(240,138,44,.85)}
+.btn:active{transform:translateY(0)}
+.btn.big{height:52px;padding:0 30px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.5);box-shadow:none}
+.btn .icon{width:15px;height:15px;stroke-width:2.2;transition:transform .2s}
+.btn:hover .icon{transform:translateX(3px)}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav);transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(26,9,13,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--line)}
+.nav .wrap{height:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.nav .links{display:flex;gap:30px}
+.nav .links a{font-size:13.5px;color:var(--ink-2);transition:color .2s}
+.nav .links a:hover{color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px;letter-spacing:.01em;color:var(--ink)}
+.brand svg{width:26px;height:26px}
+.nav .right{justify-self:end;display:flex;align-items:center;gap:22px}
+.nav .login{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;text-decoration-color:rgba(255,255,255,.45);transition:text-decoration-color .2s}
+.nav .login:hover{text-decoration-color:#fff}
+.nav .signup{height:36px;padding:0 18px;font-size:11.5px;box-shadow:none}
+.burger{display:none;width:40px;height:40px;place-items:center;color:var(--ink)}
+.burger i{display:block;width:22px;height:1.5px;background:currentColor;position:relative;transition:transform .3s}
+.burger i::before,.burger i::after{content:"";position:absolute;left:0;right:0;height:1.5px;background:currentColor;transition:transform .3s,top .3s}
+.burger i::before{top:-7px}.burger i::after{top:7px}
+.nav.open .burger i{transform:rotate(45deg)}
+.nav.open .burger i::before{top:0;transform:rotate(90deg)}.nav.open .burger i::after{top:0;transform:rotate(90deg)}
+.menu{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding-top:var(--nav);isolation:isolate}
+.hero .field{position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(118,26,62,.5),rgba(118,26,62,.5)),url(assets/field.jpg) center 58%/cover no-repeat;background-blend-mode:screen,normal}
+/* ---- wind: masked copies of the photo skew from the horizon line (--hz), so the sky stays still and the
+   foreground sways most. .g1 = the whole field (slow drift + sway); .g2 = two soft patches gusting on a
+   lagged rhythm. Strength: the deg values in sway1/sway2; speed: the 6s durations; delete the <i class="g"> for static. */
+.hero .field{container-type:size;--hz:42%}
+@supports (width:1cqh){.hero .field{--hz:calc(58cqh - .175*max(55.81cqw,100cqh))}}
+.panel{--hz:40.5%}
+.wind .g{position:absolute;inset:0;pointer-events:none;transform-origin:50% var(--hz);will-change:transform;backface-visibility:hidden}
+.hero .field .g{background:inherit;background-blend-mode:inherit}
+.panel .g{z-index:-1;background:linear-gradient(rgba(118,26,62,.45),rgba(118,26,62,.45)),url(assets/field.jpg) center 40%/cover no-repeat;background-blend-mode:screen,normal}
+.wind .g1{-webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--hz) - 2%),#000 calc(var(--hz) + 12%));mask-image:linear-gradient(to bottom,transparent calc(var(--hz) - 2%),#000 calc(var(--hz) + 12%));animation:sway1 6s ease-in-out infinite}
+.wind .g2{-webkit-mask-image:radial-gradient(44% 26% at 24% 64%,#000 15%,transparent 70%),radial-gradient(40% 24% at 76% 70%,#000 15%,transparent 70%);mask-image:radial-gradient(44% 26% at 24% 64%,#000 15%,transparent 70%),radial-gradient(40% 24% at 76% 70%,#000 15%,transparent 70%);animation:sway2 6s ease-in-out -5.6s infinite}
+@keyframes sway1{0%,100%{transform:skewX(-1.8deg) translateX(-3px)}24%{transform:skewX(1.2deg) translateX(2px)}48%{transform:skewX(-.6deg) translateX(-1px)}72%{transform:skewX(2.2deg) translateX(3px)}}
+@keyframes sway2{0%,100%{transform:skewX(-2.8deg)}24%{transform:skewX(1.9deg)}48%{transform:skewX(-1deg)}72%{transform:skewX(3.4deg)}}
+@media (prefers-reduced-motion:reduce){.wind .g{animation:none}}
+
+.hero .field::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(30,6,14,.62) 0%,rgba(60,12,30,.28) 30%,rgba(60,12,24,.08) 52%,rgba(26,9,13,.55) 78%,var(--bg) 100%),
+  radial-gradient(ellipse 46% 36% at 50% 54%,rgba(255,190,120,.26),transparent 70%)}
+.lines{position:absolute;left:0;right:0;top:var(--nav);bottom:0;pointer-events:none;z-index:0}
+.lines .wrap{position:relative;height:100%}
+.lines i{position:absolute;background:var(--line)}
+.lines .v1{left:22%;top:0;bottom:0;width:1px}
+.lines .v2{right:22%;top:0;bottom:0;width:1px}
+.lines .h0{left:-50vw;right:-50vw;top:0;height:1px}
+.lines .h1{left:-50vw;right:-50vw;top:var(--stage);height:1px}
+.lines .circle{left:50%;top:var(--stage);width:min(880px,70vw);height:min(880px,70vw);transform:translateX(-50%);background:none;border:1px solid var(--line);border-radius:50%}
+.stage{position:relative;height:var(--stage)}
+.stage .wrap{position:relative;height:100%}
+.hero h1{position:absolute;left:0;right:0;top:11%;text-align:center;font-size:clamp(46px,6.6vw,90px);line-height:.98;letter-spacing:-.035em;color:#fff;text-shadow:0 2px 30px rgba(60,10,20,.35)}
+.hero h1 .thin{font-weight:200}
+.beat{position:absolute;left:22%;right:22%;top:50%;margin-top:-64px;padding:0 3%;text-align:center}
+.beat::before{content:"";position:absolute;left:50%;top:50%;width:380px;height:380px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,228,196,.62),rgba(255,170,100,.22) 42%,transparent 72%);filter:blur(14px);pointer-events:none;animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.85;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+.beat svg{position:relative;width:100%;height:auto;overflow:visible}
+.beat .labs{position:relative;display:flex;justify-content:space-between;margin-top:6px;padding:0 2%}
+.beat .labs span{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.beat .labs span i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 14px rgba(255,220,180,.9)}
+.fcard{position:absolute;top:calc(50% - 118px);width:calc(22% - 30px);min-width:200px;padding:16px 16px 14px;border:1px solid var(--line-2);border-radius:6px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.fcard.left{left:0}.fcard.right{right:0}
+.fc-t{font-size:15px;line-height:1.3;font-weight:400;color:var(--ink)}
+.fc-t small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.chart{position:relative;margin-top:18px;border-bottom:1px solid var(--line)}
+.chart svg{width:100%;height:auto;max-height:130px}
+.chart .badge{position:absolute;left:62%;top:10%;transform:translateX(-50%);background:#fff;color:#2a0d10;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;font-family:var(--mono)}
+.chart .badge::after{content:"";position:absolute;left:50%;bottom:-5px;width:6px;height:6px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.scan{position:relative;margin-top:16px;padding:14px 12px;background:rgba(255,255,255,.03)}
+.scan .c{position:absolute;width:14px;height:14px;border:1.5px solid rgba(255,255,255,.75)}
+.scan .tl{left:0;top:0;border-right:0;border-bottom:0}.scan .tr{right:0;top:0;border-left:0;border-bottom:0}
+.scan .bl{left:0;bottom:0;border-right:0;border-top:0}.scan .br{right:0;bottom:0;border-left:0;border-top:0}
+.paper{font-size:12.5px;color:var(--ink-2)}
+.paper .q{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.paper .t{font-style:italic;line-height:1.4;color:var(--ink)}
+.paper .ln{height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:8px}
+.paper .ln.s{width:62%}
+.paper .score{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-family:var(--mono);font-size:12px;color:#2a0d10;background:var(--amber);padding:3px 9px;border-radius:999px;font-weight:700}
+.play{position:absolute;right:-6px;bottom:-18px;width:38px;height:38px;border-radius:50%;background:var(--orange);color:#2a0d10;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(240,138,44,.8);transition:transform .2s,background .2s}
+.play:hover{transform:scale(1.08);background:var(--orange-2)}
+.play .icon{width:16px;height:16px;stroke-width:2.4}
+.cta-row{position:absolute;left:0;right:0;bottom:-26px;display:flex;justify-content:center;z-index:2}
+
+.about{position:relative;padding:78px 0 120px}
+.about .wrap{display:grid;grid-template-columns:1fr 1.9fr 1fr;gap:40px;align-items:end}
+.about .side{font-size:13px;color:var(--ink-2);line-height:1.45}
+.about .side.l{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:0 10%}
+.avs{display:flex}
+.avs span{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:12px;font-weight:700;color:#2a0d10;background:linear-gradient(135deg,#ffcf9a,#f08a2c)}
+.avs span+span{margin-left:-10px;background:linear-gradient(135deg,#ffe3c2,#ffb061)}
+.about .mid{text-align:center}
+.about .mid .lbl{margin-bottom:22px}
+.statement{font-size:clamp(26px,3vw,40px);line-height:1.18;font-weight:300;letter-spacing:-.02em;color:#fff;max-width:720px;margin:0 auto}
+.about .side.r{text-align:center;padding:0 8%}
+.about .side.r .lbl{display:block;margin-bottom:12px}
+.about .side.r .al{font-size:14px;color:var(--ink);line-height:1.7;font-weight:400}
+.about .side.r .al b{display:block;font-weight:500;font-size:16px;letter-spacing:.02em}
+
+/* ---------- sections ---------- */
+section{padding:110px 0}
+.sec-h{max-width:760px;margin:0 auto 56px;text-align:center}
+.sec-h .lbl{margin-bottom:18px}
+.sec-h p:not(.lbl){color:var(--muted);font-size:17px;margin-top:18px;line-height:1.6}
+.card,.cur,.step{background:var(--glass);border:1px solid var(--line);border-radius:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .3s,transform .3s cubic-bezier(.2,.7,.2,1),background .3s}
+.card:hover,.cur:hover,.step:hover{border-color:var(--line-2);transform:translateY(-3px);background:var(--glass-2)}
+
+/* curricula */
+.curricula{padding-top:20px}
+.cur-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cur{padding:28px}
+.cur .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cur .badge{display:inline-flex;align-items:center;gap:10px;font-weight:400;font-size:22px;letter-spacing:-.01em}
+.cur .badge i{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+.cur .lv{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.cur p{color:var(--muted);font-size:15px;min-height:72px}
+.cur ul{list-style:none;margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
+.cur li{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.cur li:last-child{border-bottom:0}
+.cur li .icon{width:15px;height:15px;color:var(--muted-2)}
+.cur li span{flex:1}
+.cur li em{font-style:normal;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+
+/* features */
+.features{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--bg-2),var(--bg))}
+.shot{position:relative;margin:0 auto 20px;max-width:1040px;max-height:560px;overflow:hidden;padding:0 8px}
+.shot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom,rgba(33,11,16,0),var(--bg-2) 90%);pointer-events:none}
+.win{text-align:left;background:#0f0f0f;border-radius:14px 14px 0 0;border:1px solid rgba(255,255,255,.12);box-shadow:0 50px 100px -40px rgba(0,0,0,.8),0 0 80px -30px rgba(240,138,44,.35);overflow:hidden;color:#ececec;font-size:13.5px;line-height:1.5;font-weight:400}
+.win-bar{height:40px;display:flex;align-items:center;gap:7px;padding:0 16px;background:#1a1a1a;border-bottom:1px solid rgba(255,255,255,.07)}
+.win-bar i{width:11px;height:11px;border-radius:50%;background:#3a3a3a}
+.win-bar i:nth-child(1){background:#ff5f57}.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar .url{margin:0 auto;font-size:12px;color:#9a9a9a;background:#262626;padding:5px 46px;border-radius:7px;font-family:var(--mono)}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:520px}
+.rail{background:#0f0f0f;border-right:1px solid rgba(255,255,255,.07);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.rail .rb{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:4px 6px 14px}
+.rail .rb svg{width:24px;height:24px}
+.ri{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:#d6d6d6;font-size:13.5px}
+.ri .icon{width:16px;height:16px;color:#a8a8a8}
+.rh{font-size:11.5px;color:#8a8a8a;padding:16px 10px 6px;font-weight:600}
+.rc{padding:7px 10px;border-radius:9px;color:#cfcfcf;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc.on{background:#262626;color:#fff}
+.ru{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 6px;font-size:13px}
+.ru .av{width:28px;height:28px;border-radius:50%;background:#35D99C;color:#062b1f;display:grid;place-items:center;font-size:11px;font-weight:700}
+.ru small{display:block;color:#8a8a8a;font-size:11.5px}
+.m{background:#161616;padding:14px 40px 30px;display:flex;flex-direction:column;gap:18px}
+.tabs{align-self:center;display:flex;gap:2px;background:#1f1f1f;border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:3px;font-size:13px}
+.tabs span{padding:5px 14px;border-radius:999px;color:#a8a8a8}
+.tabs .on{background:#303030;color:#fff}
+.u{align-self:flex-end;max-width:78%;background:#2a2a2a;padding:11px 16px;border-radius:18px 18px 4px 18px;color:#f2f2f2}
+.a{max-width:680px;color:#e6e6e6}
+.a .th{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#9a9a9a;margin-bottom:10px}
+.a .th .icon{width:13px;height:13px}
+.a p{margin:0 0 10px}
+.a b{color:#fff;font-weight:600}
+.a ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin:4px 0 12px}
+.a li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;background:#1d1d1d;border:1px solid rgba(255,255,255,.06)}
+.a li .mk{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.a li .mk .icon{width:12px;height:12px;stroke-width:2.6}
+.a li.ok .mk{background:rgba(53,217,156,.18);color:#35D99C}
+.a li.no .mk{background:rgba(255,99,99,.16);color:#ff7a7a}
+.a li .pts{margin-left:auto;flex:none;font-size:11.5px;color:#9a9a9a;font-family:var(--mono);padding-top:2px}
+.a .chips{display:flex;gap:8px;flex-wrap:wrap}
+.a .chips span{font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:#dcdcdc}
+.pill-score{display:inline-flex;align-items:center;gap:6px;background:rgba(53,217,156,.14);color:#35D99C;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12.5px}
+
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:40px}
+.card{padding:28px;display:flex;flex-direction:column;gap:14px;overflow:hidden;position:relative}
+.card h3{margin-top:auto}
+.card p{color:var(--muted);font-size:15px}
+.card .vis{flex:1;min-height:150px;display:flex;align-items:center;justify-content:center;margin:-4px 0 6px}
+.c-mark{grid-column:span 4}.c-papers,.c-plan,.c-prog,.c-sync{grid-column:span 2}
+.mm{width:100%;max-width:520px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:16px 16px 12px;font-size:14px}
+.mm .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mm .mh b{font-weight:500}
+.mm .mh span{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:12px}
+.mm .row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:6px;color:var(--ink-2)}
+.mm .row .mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.mm .row .mk .icon{width:12px;height:12px;stroke-width:2.6}
+.mm .ok .mk{background:var(--amber-soft);color:var(--amber)}
+.mm .no .mk{background:var(--rose-soft);color:var(--rose)}
+.mm .row span{flex:1}
+.mm .row em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.mm .tot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-2);font-size:13px;color:var(--muted)}
+.mm .tot b{color:#fff;font-size:15px;font-weight:500}
+.mm .note{font-size:12.5px;color:var(--ink);background:var(--amber-soft);border-radius:6px;padding:8px 10px;margin-top:8px}
+.mm .note b{color:var(--amber);font-weight:600}
+.mp{width:100%;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.mp .row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:rgba(255,255,255,.04);color:var(--ink-2)}
+.mp .row .icon{width:15px;height:15px;color:var(--muted)}
+.mp .row span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .row em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.mw{width:100%;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:150px}
+.mw .d{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;height:100%}
+.mw .d b{display:block;height:var(--h);border-radius:4px;background:rgba(255,255,255,.12)}
+.mw .d b.g{background:var(--orange)}.mw .d b.g2{background:rgba(240,138,44,.45)}.mw .d b.a{background:var(--rose)}
+.mw .d small{text-align:center;font-size:11px;color:var(--muted);margin-top:2px}
+.mb{width:100%;display:flex;align-items:flex-end;gap:10px;height:150px;padding:0 6px}
+.mb .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px}
+.mb .b i{display:block;height:var(--h);border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.12)}
+.mb .b i.g{background:var(--orange)}.mb .b i.a{background:var(--rose)}
+.mb .b small{text-align:center;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms{width:100%;display:flex;align-items:center;justify-content:center;gap:14px}
+.ms .dev{border:1.5px solid rgba(255,255,255,.8);border-radius:8px;background:rgba(255,255,255,.04);position:relative}
+.ms .lap{width:120px;height:78px;padding:8px}
+.ms .lap::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-7px;height:6px;border-radius:0 0 6px 6px;background:rgba(255,255,255,.8)}
+.ms .ph{width:40px;height:74px;border-radius:9px;padding:8px 5px}
+.ms .ln{height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-bottom:5px}
+.ms .ln.g{background:var(--amber);width:60%}
+.ms .arrow{color:var(--amber);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.ms .arrow .icon{width:22px;height:22px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{padding:30px 28px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#2a0d10;display:grid;place-items:center;font-weight:700;font-size:13px;margin-bottom:24px}
+.step h3{margin-bottom:8px}
+.step p{color:var(--muted);font-size:15px}
+.step .ex{margin-top:18px;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);border:1px solid var(--line);padding:7px 12px;border-radius:999px;max-width:100%}
+.step .ex .icon{width:14px;height:14px;color:var(--amber)}
+
+/* marquee */
+.papers{padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.papers .wrap{display:flex;align-items:center;gap:28px;padding-top:22px;padding-bottom:22px}
+.papers .lbl{flex:none}
+.marquee{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;width:max-content;animation:scroll 50s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+.track ul{display:flex;gap:10px;padding-right:10px;list-style:none}
+.track li{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink-2)}
+.track li i{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.track li.cam i{background:var(--sky)}.track li.ib i{background:var(--gold)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* faq */
+.faq .cols{display:grid;grid-template-columns:1fr 1.6fr;gap:56px;align-items:start}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-weight:400;font-size:18px;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pl{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;color:var(--ink);transition:transform .35s cubic-bezier(.2,.7,.2,1),background .2s,border-color .2s}
+.faq summary .pl .icon{width:14px;height:14px}
+.faq details[open] summary .pl{transform:rotate(45deg);background:var(--orange);color:#2a0d10;border-color:var(--orange)}
+.faq details p{color:var(--muted);padding:0 52px 22px 0;margin-top:-6px;font-size:15.5px;max-width:620px}
+.faq .aside .lbl{margin-bottom:18px}
+.faq .aside p{color:var(--muted);margin-top:18px}
+.faq .aside a.mail{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:var(--ink);border-bottom:1px solid var(--line-2);padding-bottom:3px}
+.faq .aside a.mail:hover{color:var(--amber);border-color:var(--amber)}
+
+/* cta */
+.cta{padding-top:0}
+.panel{position:relative;overflow:hidden;border:1px solid var(--line-2);border-radius:10px;padding:96px 32px;text-align:center;isolation:isolate}
+.panel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(118,26,62,.45),rgba(118,26,62,.45)),url(assets/field.jpg) center 40%/cover no-repeat;background-blend-mode:screen,normal}
+.panel::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(26,9,13,.7),rgba(26,9,13,.35) 50%,rgba(26,9,13,.75)),radial-gradient(ellipse 50% 60% at 50% 100%,rgba(255,170,90,.35),transparent 70%)}
+.panel .pulse-line{width:150px;height:36px;margin:0 auto 24px;color:#fff;filter:drop-shadow(0 0 10px rgba(255,220,180,.9))}
+.panel h2{color:#fff;max-width:680px;margin:0 auto}
+.panel p{color:var(--ink-2);max-width:520px;margin:18px auto 0;font-size:17px}
+.panel .btns{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:36px}
+.panel .fine{font-size:12.5px;color:var(--muted);margin-top:20px;letter-spacing:.04em}
+
+/* footer */
+footer{padding:56px 0 32px}
+.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding-bottom:40px;border-bottom:1px solid var(--line)}
+.foot-top>div>p{color:var(--muted);font-size:14px;max-width:300px;margin-top:14px}
+.foot-top h4{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.foot-top ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.foot-top li,.foot-top li a{font-size:14.5px;color:var(--ink-2)}
+.foot-top li a:hover{color:var(--amber)}
+.foot-bottom{display:flex;justify-content:space-between;gap:24px;padding-top:22px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.foot-bottom .legal{max-width:720px;line-height:1.5}
+
+/* ---------- motion ---------- */
+html.js .rv{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+html.js .rv.in{opacity:1;transform:none}
+html.js .up{opacity:0;animation:up 1s cubic-bezier(.2,.7,.2,1) forwards}
+html.js .d1{animation-delay:.1s}html.js .d2{animation-delay:.25s}html.js .d3{animation-delay:.4s}html.js .d4{animation-delay:.55s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  html.js .rv,html.js .up{opacity:1;transform:none;animation:none;transition:none}
+  .track,.beat::before{animation:none}html{scroll-behavior:auto}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .lines .v1{left:24%}.lines .v2{right:24%}
+  .fcard{width:calc(24% - 26px);min-width:0}
+  .lines .v1,.beat{left:24%}.lines .v2,.beat{right:24%}
+}
+@media (max-width:980px){
+  :root{--stage:auto}
+  .hero .field{background-image:linear-gradient(rgba(118,26,62,.5),rgba(118,26,62,.5)),url(assets/field-small.jpg)}
+  .lines .v1,.lines .v2,.lines .h1,.lines .circle{display:none}
+  .stage{height:auto;padding:64px 0 0}
+  .stage .wrap{display:flex;flex-direction:column;align-items:center;gap:36px}
+  .hero h1,.beat,.fcard,.cta-row{position:static;transform:none;margin-top:0}
+  .hero h1{font-size:clamp(44px,9vw,76px)}
+  .beat{width:min(520px,86%);margin:10px 0;padding:0}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:560px;margin-top:8px}
+  .fcard{width:auto;min-width:0}
+  .about{padding:56px 0 96px}
+  .about .wrap{grid-template-columns:1fr;gap:40px}
+  .about .mid{order:-1}
+  .about .side.l,.about .side.r{padding:0}
+  .cur-grid{grid-template-columns:1fr 1fr 1fr}
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .c-mark,.c-papers,.c-plan,.c-prog,.c-sync{grid-column:span 1}
+  .c-mark{grid-column:span 2}
+  .faq .cols{grid-template-columns:1fr;gap:16px}
+  .foot-top{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  section{padding:84px 0}
+  .nav .links{display:none}
+  .nav .right .login{display:none}
+  .burger{display:grid}
+  .menu{display:none;position:fixed;top:var(--nav);left:0;right:0;flex-direction:column;background:rgba(26,9,13,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line);padding:12px 28px 24px;z-index:59}
+  .nav.open .menu{display:flex}
+  .menu a{padding:14px 0;border-bottom:1px solid var(--line);font-size:17px;font-weight:300;color:var(--ink)}
+  .menu a:last-child{border-bottom:0}
+  .cur-grid,.steps{grid-template-columns:1fr}
+  .cur p{min-height:0}
+  .app{grid-template-columns:1fr}.rail{display:none}.m{padding:14px 18px 24px}.u{max-width:92%}.win-bar .url{padding:5px 18px}
+  .shot{max-height:470px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .stage{padding-top:44px}
+  .hero h1{font-size:clamp(38px,11vw,56px)}
+  .cards{grid-template-columns:1fr}
+  .btn.big{width:100%}
+  .bento{grid-template-columns:1fr}.c-mark{grid-column:span 1}
+  .card,.cur,.step{padding:22px}
+  .papers .lbl{display:none}
+  .panel{padding:72px 22px}
+  .panel .btns .btn{width:100%}
+  .foot-top{grid-template-columns:1fr;gap:28px}
+  .win{font-size:13px}.a li .pts{display:none}
+  .statement{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 5l4 15"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18 2.5a2.1 2.1 0 0 1 3 3L12 14.5 8 15.5l1-4z"/></symbol>
+  <symbol id="i-think" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0C0B09"/><path d="M5 18h5l3-10 5 20 4-12 2 4h7" fill="none" stroke="#35D99C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="logo-warm" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.35)"/><path d="M5 18h5l3-10 5 20 4-12 2 4h7" fill="none" stroke="#ffb061" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <nav class="links" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="brand" href="#" aria-label="Pulse home"><svg aria-hidden="true"><use href="#logo-warm"/></svg>Pulse</a>
+    <div class="right">
+      <a class="login" href="auth/">Log in</a>
+      <a class="btn signup" href="auth/?mode=signup">Sign up</a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button>
+    </div>
+  </div>
+  <nav class="menu" id="menu" aria-label="Mobile">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a href="auth/">Log in</a>
+    <a href="auth/?mode=signup">Sign up — it's free</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= Hero ================= -->
+  <section class="hero" id="top">
+    <div class="field wind" aria-hidden="true"><i class="g g1"></i><i class="g g2"></i></div>
+    <div class="lines" aria-hidden="true"><div class="wrap"><i class="v1"></i><i class="v2"></i><i class="h0"></i><i class="h1"></i><i class="circle"></i></div></div>
+
+    <div class="stage">
+      <div class="wrap">
+        <h1 class="up">Three curricula.<br><span class="thin">One heartbeat.</span></h1>
+
+        <div class="beat up d2" aria-label="UNEB, Cambridge and IB">
+          <svg viewBox="0 0 640 120" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <defs><filter id="glow" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <path d="M0 70H236l12-18 12 18h22l12-50 18 92 14-74 10 32h12l10-16 10 16H640" filter="url(#glow)" style="stroke:#fff8f0"/>
+          </svg>
+          <div class="labs"><span><i></i>UNEB</span><span><i></i>Cambridge</span><span><i></i>IB</span></div>
+        </div>
+
+        <div class="cards">
+          <aside class="fcard left up d3">
+            <p class="fc-t">Progress you can see<small>Biology · S4 · this term</small></p>
+            <div class="chart">
+              <span class="badge">+12%</span>
+              <svg viewBox="0 0 220 110" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb061" stop-opacity=".6"/><stop offset="1" stop-color="#ffb061" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 84C22 76 36 52 58 60S92 94 112 74 148 32 170 46 206 24 220 20V110H0Z" fill="url(#ag)"/>
+                <path d="M0 84C22 76 36 52 58 60S92 94 112 74 148 32 170 46 206 24 220 20" stroke="#ffb061" stroke-width="2.2" fill="none"/>
+                <circle cx="136" cy="54" r="3.5" fill="#fff"/>
+              </svg>
+            </div>
+          </aside>
+
+          <aside class="fcard right up d3">
+            <p class="fc-t">Marked like an examiner<small>UCE Biology · Paper 2 · 2023</small></p>
+            <div class="scan">
+              <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+              <div class="paper">
+                <div class="q">Q3(b) · 3 marks</div>
+                <div class="t">“Osmosis is the movement of water from a high concentration to a low…”</div>
+                <div class="ln"></div><div class="ln s"></div>
+                <span class="score">2 / 3</span>
+              </div>
+              <a class="play" href="#features" aria-label="See how marking works"><svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+          </aside>
+        </div>
+
+        <div class="cta-row"><a class="btn big up d4" href="auth/?mode=signup">Start free</a></div>
+      </div>
+    </div>
+
+    <div class="about">
+      <div class="wrap">
+        <div class="side l rv">
+          <div class="avs" aria-hidden="true"><span>AO</span><span>KN</span></div>
+          <p>Built with S4, IGCSE and DP1 students in Kampala</p>
+        </div>
+        <div class="mid rv" style="--d:80ms">
+          <span class="lbl">About</span>
+          <p class="statement">Pulse marks your answers like an examiner and shows you exactly where the next mark is.</p>
+        </div>
+        <div class="side r rv" style="--d:160ms">
+          <span class="lbl">Aligned to</span>
+          <p class="al"><b>UNEB · NCDC</b><b>Cambridge International</b><b>IB Diploma Programme</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Curricula ================= -->
+  <section class="curricula" id="curricula">
+    <div class="wrap">
+      <div class="sec-h rv">
+        <span class="lbl">Curricula</span>
+        <h2>Built for the papers you actually sit.</h2>
+        <p>Not one generic syllabus with the names swapped. Pulse keeps each curriculum's tiers, paper numbers and marking conventions apart — down to the old and new UNEB curricula.</p>
+      </div>
+      <div class="cur-grid">
+        <article class="cur rv">
+          <div class="top"><span class="badge"><i></i>UNEB</span><span class="lv">P1 – S6</span></div>
+          <p>PLE, UCE in both the old and the new competency-based curriculum, and UACE — with NCDC syllabuses and UNEB marking guides.</p>
+          <ul>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>UCE Biology Paper 2 · new curriculum</span><em>2023</em></li>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>PLE Mathematics</span><em>2022</em></li>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>UACE Physics · PCM</span><em>P1–P3</em></li>
+          </ul>
+        </article>
+        <article class="cur rv" style="--d:80ms">
+          <div class="top"><span class="badge"><i style="background:var(--sky);box-shadow:0 0 0 4px rgba(158,197,255,.16)"></i>Cambridge</span><span class="lv">Primary – A Level</span></div>
+          <p>Primary and Checkpoint, IGCSE Core and Extended, AS and A Level — with syllabus codes, tiers and mark schemes kept straight.</p>
+          <ul>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>IGCSE Physics 0625 · Extended</span><em>2022</em></li>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>IGCSE Mathematics 0580 · Extended</span><em>P2 / P4</em></li>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>A Level Chemistry 9701</span><em>AS · A2</em></li>
+          </ul>
+        </article>
+        <article class="cur rv" style="--d:160ms">
+          <div class="top"><span class="badge"><i style="background:var(--gold);box-shadow:0 0 0 4px rgba(255,209,102,.16)"></i>IB</span><span class="lv">PYP – Diploma</span></div>
+          <p>PYP, MYP and the Diploma — HL and SL, AA and AI kept apart, plus TOK, the Extended Essay and CAS.</p>
+          <ul>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>HL Mathematics AA · Paper 1</span><em>May 2024</em></li>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>TOK essay prescribed titles</span><em>2025</em></li>
+            <li><svg class="icon"><use href="#i-file"/></svg><span>DP Biology HL · Paper 2</span><em>Nov 2023</em></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Features ================= -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="sec-h rv">
+        <span class="lbl">Inside the app</span>
+        <h2>Everything a good tutor does — at 11pm, the night before.</h2>
+        <p>Every tool is shaped by the curriculum it serves: paper numbers, tiers, command words and marking schemes — not a generic quiz app.</p>
+      </div>
+
+      <!-- Static preview of the app (not interactive) -->
+      <div class="shot rv" aria-hidden="true">
+        <div class="win">
+          <div class="win-bar"><i></i><i></i><i></i><div class="url">pulsebeta.space-z.ai/app</div></div>
+          <div class="app">
+            <aside class="rail">
+              <div class="rb"><svg><use href="#logo"/></svg>Pulse</div>
+              <div class="ri"><svg class="icon"><use href="#i-edit"/></svg>New chat</div>
+              <div class="ri"><svg class="icon"><use href="#i-search"/></svg>Search chats</div>
+              <div class="ri"><svg class="icon"><use href="#i-library"/></svg>Past papers</div>
+              <div class="rh">Today</div>
+              <div class="rc on">UCE Biology P2 2023 · Q3(b)</div>
+              <div class="rc">Explain osmosis for S3</div>
+              <div class="rc">Revision plan · mocks in 3 weeks</div>
+              <div class="rh">Yesterday</div>
+              <div class="rc">IGCSE 0625 · series circuits</div>
+              <div class="rc">UACE Maths P1 · integration</div>
+              <div class="ru"><span class="av">AO</span><div>Amara<small>UNEB · Pulse beta</small></div></div>
+            </aside>
+            <div class="m">
+              <div class="tabs"><span class="on">Chat</span><span>Practise</span></div>
+              <div class="u">Mark my answer to UCE Biology Paper 2, 2023, Q3(b): “Osmosis is the movement of water from a high concentration to a low concentration through a membrane.”</div>
+              <div class="a">
+                <div class="th"><svg class="icon"><use href="#i-think"/></svg>Thought for 4s · checked the 2023 marking guide</div>
+                <p><span class="pill-score">2 / 3 marks</span> — close. Here's where each mark went:</p>
+                <ul>
+                  <li class="ok"><span class="mk"><svg class="icon"><use href="#i-check"/></svg></span><span>Movement of <b>water molecules</b></span><span class="pts">1 / 1</span></li>
+                  <li class="ok"><span class="mk"><svg class="icon"><use href="#i-check"/></svg></span><span>Through a <b>partially permeable</b> membrane — you wrote “a membrane”; accepted this year, but write the full term.</span><span class="pts">1 / 1</span></li>
+                  <li class="no"><span class="mk"><svg class="icon"><use href="#i-x"/></svg></span><span>From high to low <b>water potential</b> — “concentration” loses the mark. UNEB wants <i>water potential</i> (or “dilute to concentrated solution”).</span><span class="pts">0 / 1</span></li>
+                </ul>
+                <div class="chips"><span>Show the model answer</span><span>Try Q3(b) from 2022</span><span>Add to revision plan</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento">
+        <article class="card c-mark rv">
+          <div class="vis">
+            <div class="mm" aria-hidden="true">
+              <div class="mh"><b>Marking · UCE Biology P2 · Q3(b)</b><span>3 marks</span></div>
+              <div class="row ok"><span class="mk"><svg class="icon"><use href="#i-check"/></svg></span><span>Defines osmosis as movement of water</span><em>1 / 1</em></div>
+              <div class="row ok"><span class="mk"><svg class="icon"><use href="#i-check"/></svg></span><span>Partially permeable membrane</span><em>1 / 1</em></div>
+              <div class="row no"><span class="mk"><svg class="icon"><use href="#i-x"/></svg></span><span>High → low water potential</span><em>0 / 1</em></div>
+              <div class="note">Next mark: replace “concentration” with <b>water potential</b>.</div>
+              <div class="tot"><span>Examiner's total</span><b>2 / 3</b></div>
+            </div>
+          </div>
+          <h3>Marks like an examiner.</h3>
+          <p>Paste or photograph your answer. Pulse marks it mark-by-mark against the real marking scheme and tells you exactly where the next mark comes from.</p>
+        </article>
+        <article class="card c-papers rv" style="--d:80ms">
+          <div class="vis">
+            <div class="mp" aria-hidden="true">
+              <div class="row"><svg class="icon"><use href="#i-file"/></svg><span>UCE Biology · Paper 2</span><em>2023</em></div>
+              <div class="row"><svg class="icon"><use href="#i-file"/></svg><span>IGCSE Physics 0625 · P4</span><em>2022</em></div>
+              <div class="row"><svg class="icon"><use href="#i-file"/></svg><span>HL Maths AA · Paper 1</span><em>M24</em></div>
+              <div class="row"><svg class="icon"><use href="#i-file"/></svg><span>PLE English</span><em>2023</em></div>
+            </div>
+          </div>
+          <h3>Every paper, in its place.</h3>
+          <p>Ask for a paper by name and work through it question by question — tagged by year, tier and paper number.</p>
+        </article>
+        <article class="card c-plan rv">
+          <div class="vis">
+            <div class="mw" aria-hidden="true">
+              <div class="d"><b class="g" style="--h:38px"></b><b class="g2" style="--h:26px"></b><small>M</small></div>
+              <div class="d"><b class="g2" style="--h:30px"></b><small>T</small></div>
+              <div class="d"><b class="g" style="--h:44px"></b><b class="g2" style="--h:22px"></b><small>W</small></div>
+              <div class="d"><b style="--h:28px"></b><small>T</small></div>
+              <div class="d"><b class="g" style="--h:40px"></b><b class="a" style="--h:20px"></b><small>F</small></div>
+              <div class="d"><b class="g2" style="--h:52px"></b><small>S</small></div>
+              <div class="d"><b style="--h:14px"></b><small>S</small></div>
+            </div>
+          </div>
+          <h3>Plans that respect your week.</h3>
+          <p>Give it your exam dates and free hours. Topics come back within three days, heavy sessions never stack, Sunday stays light.</p>
+        </article>
+        <article class="card c-prog rv" style="--d:80ms">
+          <div class="vis">
+            <div class="mb" aria-hidden="true">
+              <div class="b"><i class="g" style="--h:86%"></i><small>Cells</small></div>
+              <div class="b"><i class="g" style="--h:70%"></i><small>Enzymes</small></div>
+              <div class="b"><i class="a" style="--h:34%"></i><small>Osmosis</small></div>
+              <div class="b"><i style="--h:52%"></i><small>Genetics</small></div>
+              <div class="b"><i class="g" style="--h:78%"></i><small>Ecology</small></div>
+              <div class="b"><i style="--h:44%"></i><small>Respir.</small></div>
+            </div>
+          </div>
+          <h3>Progress you can see.</h3>
+          <p>Every marked answer updates a topic map, so you know what's solid and what still needs a run before the mock.</p>
+        </article>
+        <article class="card c-sync rv" style="--d:160ms">
+          <div class="vis">
+            <div class="ms" aria-hidden="true">
+              <div class="dev lap"><div class="ln g"></div><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div></div>
+              <div class="arrow"><svg class="icon"><use href="#i-sync"/></svg>synced</div>
+              <div class="dev ph"><div class="ln g"></div><div class="ln"></div><div class="ln" style="width:70%"></div></div>
+            </div>
+          </div>
+          <h3>Works on any phone.</h3>
+          <p>A light web page, no download, low data — and your chats follow your account to whichever device you pick up next.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= How it works ================= -->
+  <section class="how" id="how">
+    <div class="wrap">
+      <div class="sec-h rv">
+        <span class="lbl">How it works</span>
+        <h2>From sign-up to your first marked answer in under a minute.</h2>
+      </div>
+      <div class="steps">
+        <article class="step rv">
+          <div class="n">1</div>
+          <h3>Create a free account</h3>
+          <p>Your name, an email and a password. That's the whole form — no card, no trial clock.</p>
+          <span class="ex"><svg class="icon"><use href="#i-user"/></svg>Takes about 40 seconds</span>
+        </article>
+        <article class="step rv" style="--d:80ms">
+          <div class="n">2</div>
+          <h3>Tell Pulse your class and curriculum</h3>
+          <p>S4 UNEB, IGCSE Extended, IB DP1 — it pitches every explanation, question and mark at that level.</p>
+          <span class="ex"><svg class="icon"><use href="#i-cap"/></svg>UNEB · Cambridge · IB</span>
+        </article>
+        <article class="step rv" style="--d:160ms">
+          <div class="n">3</div>
+          <h3>Ask, practise, get marked</h3>
+          <p>Explain a topic, open a past paper, or paste your answer and get it marked like the examiner would.</p>
+          <span class="ex"><svg class="icon"><use href="#i-pen"/></svg>“Mark my answer to Q3(b)”</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Papers marquee ================= -->
+  <section class="papers" aria-label="Examples of past papers Pulse knows">
+    <div class="wrap">
+      <span class="lbl">On the shelf</span>
+      <div class="marquee">
+        <div class="track">
+          <ul>
+            <li><i></i>UCE Biology Paper 2 · 2023 (new curriculum)</li>
+            <li class="cam"><i></i>IGCSE Physics 0625 Extended · 2022</li>
+            <li class="ib"><i></i>IB HL Maths AA · May 2024 · Paper 1</li>
+            <li><i></i>PLE Mathematics · 2022</li>
+            <li class="cam"><i></i>IGCSE Maths 0580 Extended</li>
+            <li><i></i>UACE Physics · PCM</li>
+            <li class="ib"><i></i>TOK essay prescribed titles</li>
+            <li><i></i>PLE English · 2023</li>
+            <li class="cam"><i></i>A Level Chemistry 9701</li>
+            <li class="cam"><i></i>Cambridge Checkpoint Primary English</li>
+            <li class="ib"><i></i>DP Biology HL · Paper 2 · Nov 2023</li>
+            <li><i></i>UCE Mathematics Paper 1 · 2023</li>
+          </ul>
+          <ul aria-hidden="true">
+            <li><i></i>UCE Biology Paper 2 · 2023 (new curriculum)</li>
+            <li class="cam"><i></i>IGCSE Physics 0625 Extended · 2022</li>
+            <li class="ib"><i></i>IB HL Maths AA · May 2024 · Paper 1</li>
+            <li><i></i>PLE Mathematics · 2022</li>
+            <li class="cam"><i></i>IGCSE Maths 0580 Extended</li>
+            <li><i></i>UACE Physics · PCM</li>
+            <li class="ib"><i></i>TOK essay prescribed titles</li>
+            <li><i></i>PLE English · 2023</li>
+            <li class="cam"><i></i>A Level Chemistry 9701</li>
+            <li class="cam"><i></i>Cambridge Checkpoint Primary English</li>
+            <li class="ib"><i></i>DP Biology HL · Paper 2 · Nov 2023</li>
+            <li><i></i>UCE Mathematics Paper 1 · 2023</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="cols">
+        <div class="aside rv">
+          <span class="lbl">FAQ</span>
+          <h2>Questions, answered.</h2>
+          <p>Anything else? We read every email.</p>
+          <a class="mail" href="mailto:hello@pulse.app"><svg class="icon"><use href="#i-mail"/></svg>hello@pulse.app</a>
+        </div>
+        <div class="list rv" style="--d:80ms">
+          <details open>
+            <summary>Is Pulse free?<span class="pl"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <p>Yes, while we're in beta — no card and no trial clock. When paid plans arrive, founding members keep launch pricing.</p>
+          </details>
+          <details>
+            <summary>Which classes and curricula does it cover?<span class="pl"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <p>UNEB from P1 to S6 (PLE, UCE in the old and the new competency-based curriculum, UACE), Cambridge from Primary and Checkpoint through IGCSE to A Level, and the IB from PYP to the Diploma, including TOK and the Extended Essay.</p>
+          </details>
+          <details>
+            <summary>Does it replace my teacher?<span class="pl"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <p>No — think of it as the tutor between lessons. Its guides are for orientation, not certification, so always confirm current syllabuses with your school, UNEB, NCDC, Cambridge International or the IB.</p>
+          </details>
+          <details>
+            <summary>Does it work on a basic phone or low data?<span class="pl"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <p>Yes. Pulse is a light web page — nothing to install — and it's built to stay usable on a slow connection.</p>
+          </details>
+          <details>
+            <summary>Is my work private?<span class="pl"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <p>Your chats are stored in your own account and protected so only you can read them. You can delete any chat, or all of them, at any time.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta">
+    <div class="wrap">
+      <div class="panel wind rv"><i class="g g1" aria-hidden="true"></i><i class="g g2" aria-hidden="true"></i>
+        <svg class="pulse-line" viewBox="0 0 150 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h30l8-14 12 26 10-20 6 8h24l8-12 10 20 6-8h32"/></svg>
+        <h2>Start studying with Pulse.</h2>
+        <p>Create a free account, tell Pulse your class and curriculum, and ask your first question — it takes less than a minute.</p>
+        <div class="btns">
+          <a class="btn big" href="auth/?mode=signup">Create your account <svg class="icon"><use href="#i-arrow"/></svg></a>
+          <a class="btn big ghost" href="auth/">Log in</a>
+        </div>
+        <p class="fine">Free during beta · your chats follow you to any device</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <a class="brand" href="#" aria-label="Pulse home"><svg aria-hidden="true"><use href="#logo-warm"/></svg>Pulse</a>
+        <p>The study companion for UNEB, Cambridge and IB — built in Kampala, for classrooms everywhere.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul><li><a href="auth/?mode=signup">Sign up</a></li><li><a href="auth/">Log in</a></li><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li></ul>
+      </div>
+      <div>
+        <h4>Curricula</h4>
+        <ul><li><a href="#curricula">UNEB</a></li><li><a href="#curricula">Cambridge</a></li><li><a href="#curricula">IB</a></li><li><a href="#faq">FAQ</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li><a href="mailto:hello@pulse.app">hello@pulse.app</a></li><li>Kampala, Uganda</li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> Pulse</span>
+      <span class="legal">Guides are for orientation, not certification — always confirm current syllabuses with your school, UNEB, NCDC, Cambridge International or the IB. Past papers are credited to the examining bodies.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Mobile menu
+  const burger = document.getElementById('burger');
+  const setMenu = on => { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
+  burger.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  // Gentle reveal on scroll
+  const rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach(el => io.observe(el));
+  } else rv.forEach(el => el.classList.add('in'));
+
+  // FAQ: one open at a time
+  const faqs = document.querySelectorAll('.faq details');
+  faqs.forEach(d => d.addEventListener('toggle', () => { if (d.open) faqs.forEach(o => { if (o !== d) o.open = false; }); }));
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
