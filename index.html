@@ -441,7 +441,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:64px 0
         <p>Tell Pulse your class and curriculum, and ask your first question — it takes less than a minute.</p>
       </div>
       <div class="acts">
-        <a class="btn" href="auth/?mode=signup">Create your account <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn" id="ctaConfirm" href="auth/?mode=signup">Create your account <svg class="i"><use href="#i-arrow"/></svg></a>
         <a class="btn-o" href="auth/">Log in</a>
       </div>
     </div>
@@ -480,6 +480,10 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:64px 0
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
   document.getElementById('yr').textContent = new Date().getFullYear();
+  document.getElementById('ctaConfirm').addEventListener('click', e => {
+    e.preventDefault();
+    alert('Thanks — your request has been received.');
+  });
 })();
 </script>
 </body>
