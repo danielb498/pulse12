@@ -6,6 +6,13 @@
 <title>Pulse — Exam practice for UNEB, Cambridge and IB</title>
 <meta name="description" content="Pulse marks your answers like an examiner, keeps every past paper in its place and plans your revision — for UNEB, Cambridge and IB students.">
 <meta name="theme-color" content="#fbfbfa">
+<script>
+try {
+  var t = localStorage.getItem('pulse-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+  if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#080d0b');
+} catch (e) {}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161511'/%3E%3Cpath d='M4 18h6l3-10 5 20 4-12 2 4h5' fill='none' stroke='%2335D99C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 /* ============ tokens ============ */
@@ -14,10 +21,24 @@
   --ink:#0d1512;--ink-2:#38463f;--muted:#66746d;
   --line:#e5e9e6;--line-2:#d2dad5;
   --accent:#0f7358;--accent-2:#0a5b45;--accent-soft:#e8f2ed;
+  --btn-ink:#fff;--media-bg:#dfe6e1;--hover-bg:rgba(13,21,18,.05);
+  --nav-bg:rgba(251,251,250,.82);--nav-bg-2:rgba(251,251,250,.94);
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --shadow-sm:0 1px 2px rgba(13,21,18,.05);
   --shadow:0 22px 48px -28px rgba(13,21,18,.34);
   --wrap:1160px;--nav:72px;--r:16px;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#080d0b;--bg-2:#0c1311;--surface:#111a16;
+  --ink:#eef5f1;--ink-2:#bfcdc6;--muted:#8b9e95;
+  --line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.2);
+  --accent:#3ddc9f;--accent-2:#2ac48c;--accent-soft:rgba(61,220,159,.13);
+  --btn-ink:#052018;--media-bg:#16211c;--hover-bg:rgba(255,255,255,.07);
+  --nav-bg:rgba(8,13,11,.8);--nav-bg-2:rgba(8,13,11,.94);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow:0 22px 48px -28px rgba(0,0,0,.9);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -43,7 +64,7 @@ h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color
 
 /* ============ buttons ============ */
 .btn,.btn-o{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:10px;font-size:14.5px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s}
-.btn{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(13,21,18,.12)}
+.btn{background:var(--accent);color:var(--btn-ink);box-shadow:0 1px 2px rgba(13,21,18,.12)}
 .btn:hover{background:var(--accent-2);transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(15,115,88,.6)}
 .btn-o{background:var(--surface);border:1px solid var(--line-2);color:var(--ink)}
 .btn-o:hover{border-color:var(--ink);color:var(--ink)}
@@ -51,8 +72,8 @@ h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color
 .btn svg,.btn-o svg{width:17px;height:17px}
 
 /* ============ nav ============ */
-.nav{position:sticky;top:0;z-index:60;height:var(--nav);background:rgba(251,251,250,.82);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .25s,background .25s}
-.nav.scrolled,.nav.open{border-bottom-color:var(--line);background:rgba(251,251,250,.94)}
+.nav{position:sticky;top:0;z-index:60;height:var(--nav);background:var(--nav-bg);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .25s,background .25s}
+.nav.scrolled,.nav.open{border-bottom-color:var(--line);background:var(--nav-bg-2)}
 .nav .wrap{height:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
 .brand{display:inline-flex;align-items:center;gap:9px;font-weight:650;font-size:19px;letter-spacing:-.02em;color:var(--ink);justify-self:start}
 .brand svg{width:29px;height:29px;border-radius:8px}
@@ -61,10 +82,13 @@ h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color
 .links a:hover{color:var(--accent)}
 .nav .right{display:flex;align-items:center;gap:8px;justify-self:end}
 .nav .login{font-size:15px;font-weight:500;color:var(--ink-2);padding:9px 14px;border-radius:9px;transition:background .18s,color .18s}
-.nav .login:hover{background:rgba(13,21,18,.05);color:var(--ink)}
+.nav .login:hover{background:var(--hover-bg);color:var(--ink)}
 .nav .btn{height:40px;padding:0 18px;font-size:14px}
 .burger{display:none;width:40px;height:40px;border-radius:9px;place-items:center;color:var(--ink)}
-.burger:hover{background:rgba(13,21,18,.06)}
+.burger:hover{background:var(--hover-bg)}
+.theme{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);transition:color .18s,border-color .18s,background .18s}
+.theme:hover{color:var(--ink);border-color:var(--line-2)}
+.theme svg{width:18px;height:18px}
 .menu{display:none;position:fixed;top:var(--nav);left:0;right:0;z-index:59;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 24px 40px -32px rgba(13,21,18,.5);padding:8px 24px 20px}
 .menu.open{display:block}
 .menu a{display:block;padding:13px 2px;font-size:16.5px;font-weight:500;border-bottom:1px solid var(--line);color:var(--ink)}
@@ -84,7 +108,7 @@ h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color
 .chips span{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted);padding:6px 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface)}
 .chips .lbl{border:0;background:none;padding:6px 4px 6px 0}
 .hero-media{position:relative}
-.shot{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);aspect-ratio:4/3;background:#dfe6e1}
+.shot{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);aspect-ratio:4/3;background:var(--media-bg)}
 .shot img{width:100%;height:100%;object-fit:cover;object-position:70% 50%}
 .mark{position:absolute;left:-18px;bottom:-18px;width:268px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 24px 40px -24px rgba(13,21,18,.4)}
 .mark .ml{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -111,7 +135,7 @@ h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color
 .split.rev{grid-template-columns:.92fr 1.08fr}
 .split .head{margin:0}
 .split .head p{font-size:17px;color:var(--ink-2)}
-.frame{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#dfe6e1}
+.frame{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--media-bg)}
 .frame img{width:100%;height:100%;object-fit:cover}
 .frame.tall{aspect-ratio:4/5}
 .frame.about{aspect-ratio:4/5}
@@ -140,7 +164,7 @@ h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color
 .port{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .pc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .22s,border-color .22s,box-shadow .22s}
 .pc:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 22px 44px -30px rgba(13,21,18,.5)}
-.pc .ph{aspect-ratio:4/3;overflow:hidden;background:#dfe6e1;border-bottom:1px solid var(--line)}
+.pc .ph{aspect-ratio:4/3;overflow:hidden;background:var(--media-bg);border-bottom:1px solid var(--line)}
 .pc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .pc:hover .ph img{transform:scale(1.04)}
 .pc .cap{padding:22px 24px 24px}
@@ -262,6 +286,8 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:64px 0
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
 </svg>
 
 <!-- ===== Nav ===== -->
@@ -272,6 +298,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:64px 0
       <a href="#solutions">Solutions</a><a href="#benefits">Benefits</a><a href="#features">Features</a><a href="#curricula">Curricula</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
     <div class="right">
+      <button class="theme" id="theme" aria-label="Switch to dark mode" aria-pressed="false"><svg class="i" id="themeIc"><use href="#i-moon"/></svg></button>
       <a class="login" href="auth/">Log in</a>
       <a class="btn" href="auth/?mode=signup">Start free</a>
       <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="i" id="burgerIc"><use href="#i-menu"/></svg></button>
@@ -480,6 +507,22 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:64px 0
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const root = document.documentElement, themeBtn = document.getElementById('theme'), themeIc = document.getElementById('themeIc').querySelector('use'), themeMeta = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = mode => {
+    root.dataset.theme = mode;
+    themeIc.setAttribute('href', mode === 'dark' ? '#i-sun' : '#i-moon');
+    themeBtn.setAttribute('aria-pressed', mode === 'dark');
+    themeBtn.setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    themeMeta.setAttribute('content', mode === 'dark' ? '#080d0b' : '#fbfbfa');
+  };
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('pulse-theme', next); } catch (e) {}
+  });
+
   document.getElementById('ctaConfirm').addEventListener('click', e => {
     e.preventDefault();
     alert('Thanks — your request has been received.');
