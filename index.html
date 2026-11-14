@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulse — Exam practice for UNEB, Cambridge and IB</title>
 <meta name="description" content="Pulse marks your answers like an examiner, keeps every past paper in its place and plans your revision — for UNEB, Cambridge and IB students.">
-<meta name="theme-color" content="#070a09">
+<meta name="theme-color" content="#fbfbfa">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161511'/%3E%3Cpath d='M4 18h6l3-10 5 20 4-12 2 4h5' fill='none' stroke='%2335D99C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 /* ============ tokens ============ */
 :root{
-  --bg:#070a09;--bg-2:#0a100d;--surface:#0f1713;--surface-2:#122019;
-  --ink:#eef5f1;--ink-2:#cbd8d1;--muted:#8da197;
-  --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.15);
-  --green:#35d99c;--green-2:#19b27f;--green-deep:#0b2d22;--green-ink:#062018;
+  --bg:#fbfbfa;--bg-2:#f3f5f3;--surface:#fff;
+  --ink:#0d1512;--ink-2:#38463f;--muted:#66746d;
+  --line:#e5e9e6;--line-2:#d2dad5;
+  --accent:#0f7358;--accent-2:#0a5b45;--accent-soft:#e8f2ed;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --wrap:1180px;--nav:76px;
+  --shadow-sm:0 1px 2px rgba(13,21,18,.05);
+  --shadow:0 22px 48px -28px rgba(13,21,18,.34);
+  --wrap:1160px;--nav:72px;--r:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -23,175 +25,216 @@ body{font:16px/1.6 var(--font);background:var(--bg);color:var(--ink);-webkit-fon
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img{display:block;max-width:100%}
-:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .wrap{width:min(var(--wrap),100% - 48px);margin:0 auto}
-section{scroll-margin-top:var(--nav)}
-.sec{padding:96px 0}
-.sec.alt{background:var(--bg-2)}
-.eyebrow{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-h2{font-size:clamp(32px,4.2vw,50px);line-height:1.1;font-weight:500;letter-spacing:-.02em;color:#fff}
-h2 em{font-style:normal;color:var(--green)}
-.sh{text-align:center;max-width:640px;margin:0 auto 56px}
-.sh p{color:var(--ink-2);font-size:18px;margin-top:16px}
-.sh.left{text-align:left;margin:0 0 40px}
-h3{font-size:20px;font-weight:600;color:#fff;line-height:1.3}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 26px;border-radius:4px;background:var(--green);color:var(--green-ink);font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 12px 30px -14px rgba(53,217,156,.7)}
-.btn:hover{background:#4fe4ab;transform:translateY(-1px)}
-.btn-o{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 26px;border-radius:4px;border:1px solid var(--line-2);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
-.btn-o:hover{border-color:var(--green);color:var(--green)}
+section{scroll-margin-top:calc(var(--nav) + 8px)}
+.sec{padding:104px 0}
+.sec.alt{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* ============ type ============ */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
+h2{font-size:clamp(28px,3.2vw,40px);line-height:1.14;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
+h2 em{font-style:normal;color:var(--accent)}
+h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:var(--ink)}
+.head{max-width:660px;margin-bottom:48px}
+.head p{color:var(--muted);font-size:17.5px;margin-top:14px;line-height:1.65}
+
+/* ============ buttons ============ */
+.btn,.btn-o{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:10px;font-size:14.5px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s}
+.btn{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(13,21,18,.12)}
+.btn:hover{background:var(--accent-2);transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(15,115,88,.6)}
+.btn-o{background:var(--surface);border:1px solid var(--line-2);color:var(--ink)}
+.btn-o:hover{border-color:var(--ink);color:var(--ink)}
+.btn.lg,.btn-o.lg{height:52px;padding:0 26px;font-size:15px;border-radius:11px}
+.btn svg,.btn-o svg{width:17px;height:17px}
 
 /* ============ nav ============ */
-.nav{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--nav);transition:background .3s,border-color .3s,backdrop-filter .3s}
-.nav .wrap{height:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.nav.scrolled,.nav.open{background:rgba(7,10,9,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.01em;color:#fff;justify-self:start}
-.brand svg{width:32px;height:32px}
-.links{display:flex;gap:30px;justify-self:center}
-.links a{font-size:17px;color:var(--ink-2);text-transform:lowercase;transition:color .2s;position:relative;padding:6px 0}
-.links a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;background:var(--green);transition:right .25s}
-.links a:hover{color:#fff}.links a:hover::after{right:0}
-.nav .right{display:flex;align-items:center;gap:22px;justify-self:end}
-.nav .login{font-size:15px;font-weight:600;color:var(--ink-2);transition:color .2s}
-.nav .login:hover{color:#fff}
-.nav .btn{height:42px;padding:0 20px}
-.burger{display:none;width:44px;height:44px;border-radius:8px;place-items:center;color:#fff}
-.burger:hover{background:rgba(255,255,255,.06)}
-.menu{display:none;position:fixed;top:var(--nav);left:0;right:0;z-index:49;background:rgba(7,10,9,.97);border-bottom:1px solid var(--line);padding:12px 24px 24px}
+.nav{position:sticky;top:0;z-index:60;height:var(--nav);background:rgba(251,251,250,.82);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .25s,background .25s}
+.nav.scrolled,.nav.open{border-bottom-color:var(--line);background:rgba(251,251,250,.94)}
+.nav .wrap{height:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:650;font-size:19px;letter-spacing:-.02em;color:var(--ink);justify-self:start}
+.brand svg{width:29px;height:29px;border-radius:8px}
+.links{display:flex;gap:26px;justify-self:center}
+.links a{font-size:15px;font-weight:500;color:var(--ink-2);transition:color .18s;padding:4px 0}
+.links a:hover{color:var(--accent)}
+.nav .right{display:flex;align-items:center;gap:8px;justify-self:end}
+.nav .login{font-size:15px;font-weight:500;color:var(--ink-2);padding:9px 14px;border-radius:9px;transition:background .18s,color .18s}
+.nav .login:hover{background:rgba(13,21,18,.05);color:var(--ink)}
+.nav .btn{height:40px;padding:0 18px;font-size:14px}
+.burger{display:none;width:40px;height:40px;border-radius:9px;place-items:center;color:var(--ink)}
+.burger:hover{background:rgba(13,21,18,.06)}
+.menu{display:none;position:fixed;top:var(--nav);left:0;right:0;z-index:59;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 24px 40px -32px rgba(13,21,18,.5);padding:8px 24px 20px}
 .menu.open{display:block}
-.menu a{display:block;padding:14px 4px;font-size:20px;border-bottom:1px solid var(--line);color:var(--ink)}
+.menu a{display:block;padding:13px 2px;font-size:16.5px;font-weight:500;border-bottom:1px solid var(--line);color:var(--ink)}
 .menu a:last-of-type{border:0}
-.menu .btn{margin-top:12px;width:100%}
+.menu .btn{margin-top:14px;width:100%;height:46px}
 
 /* ============ hero ============ */
-.hero{position:relative;min-height:clamp(600px,92vh,820px);display:flex;align-items:center;overflow:hidden;background:#06130e}
-.hero .photo{position:absolute;inset:0;z-index:0}
-.hero .photo img{width:100%;height:100%;object-fit:cover;object-position:74% 50%;animation:kb 28s ease-in-out infinite alternate;will-change:transform}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
-.hero .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,10,9,.86) 0%,rgba(7,10,9,.62) 42%,rgba(7,10,9,.12) 74%,rgba(7,10,9,0) 100%),linear-gradient(180deg,rgba(7,10,9,.6) 0%,rgba(7,10,9,0) 28%,rgba(7,10,9,0) 68%,rgba(7,10,9,.92) 100%)}
-.hero .wrap{position:relative;z-index:2;padding-top:calc(var(--nav) + 24px);padding-bottom:64px}
-.hero h1{font-size:clamp(30px,3.6vw,46px);line-height:1.14;font-weight:800;text-transform:uppercase;letter-spacing:.01em;color:#fff;max-width:840px;text-shadow:0 2px 30px rgba(0,0,0,.5)}
-.hero p{font-size:clamp(17px,1.5vw,22px);color:var(--ink);max-width:620px;margin-top:20px;line-height:1.5;text-shadow:0 2px 20px rgba(0,0,0,.6)}
-.hero .hcta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:34px}
-.hero .see{display:inline-flex;align-items:center;justify-content:center;height:62px;min-width:330px;padding:0 40px;border:1px solid rgba(255,255,255,.8);border-radius:2px;color:#fff;font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;background:rgba(7,10,9,.15);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);transition:background .25s,border-color .25s,color .25s}
-.hero .see:hover{background:var(--green);border-color:var(--green);color:var(--green-ink)}
-.hero .more{font-size:15px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:8px}
-.hero .more:hover{color:#fff}
-.hero .more svg{width:16px;height:16px}
-.scroll{position:absolute;z-index:3;right:clamp(24px,19vw,330px);bottom:34px;width:46px;height:46px;border-radius:50%;border:1px solid var(--green);color:var(--green);display:grid;place-items:center;animation:bob 2.2s ease-in-out infinite;background:rgba(7,10,9,.25)}
-.scroll svg{width:20px;height:20px}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
-.up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
-.d1{animation-delay:.08s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}
-@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero{padding:76px 0 96px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-260px;right:-180px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(15,115,88,.09),rgba(15,115,88,0) 68%);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:64px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;height:29px;padding:0 12px;border-radius:999px;background:var(--accent-soft);border:1px solid rgba(15,115,88,.14);color:var(--accent-2);font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+.hero h1{font-size:clamp(34px,4.2vw,54px);line-height:1.07;font-weight:600;letter-spacing:-.035em;color:var(--ink);margin-top:20px;max-width:15em}
+.hero .lead{font-size:18.5px;line-height:1.62;color:var(--ink-2);max-width:520px;margin-top:20px}
+.hero .hcta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:34px}
+.chips span{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted);padding:6px 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface)}
+.chips .lbl{border:0;background:none;padding:6px 4px 6px 0}
+.hero-media{position:relative}
+.shot{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);aspect-ratio:4/3;background:#dfe6e1}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.mark{position:absolute;left:-18px;bottom:-18px;width:268px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 24px 40px -24px rgba(13,21,18,.4)}
+.mark .ml{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mark .ml b{color:var(--accent);letter-spacing:0}
+.mark .score{display:flex;align-items:baseline;gap:6px;margin-top:8px;font-size:26px;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
+.mark .score span{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.mark .bar{height:5px;border-radius:99px;background:var(--bg-2);margin-top:10px;overflow:hidden}
+.mark .bar i{display:block;height:100%;width:70%;border-radius:99px;background:var(--accent)}
+.mark p{font-size:13px;color:var(--ink-2);line-height:1.5;margin-top:12px}
+.mark p b{color:var(--accent);font-weight:600}
 
 /* ============ solutions ============ */
-.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:28px}
-.card{grid-column:span 2;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:30px 28px 32px;box-shadow:0 24px 60px -36px rgba(0,0,0,.9);transition:transform .25s,border-color .25s,background .25s}
-.card:hover{transform:translateY(-4px);border-color:rgba(53,217,156,.35);background:var(--surface-2)}
-.card:nth-child(4){grid-column:2/4}.card:nth-child(5){grid-column:4/6}
-.card .ic{color:var(--green);margin-bottom:14px}
-.card .ic svg{width:30px;height:30px}
-.card p{color:var(--muted);font-size:15.5px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.card{grid-column:span 2;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:30px 28px 32px;box-shadow:var(--shadow-sm);transition:transform .22s,border-color .22s,box-shadow .22s}
+.card:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 20px 44px -32px rgba(13,21,18,.5)}
+.card:nth-child(4){grid-column:span 3}
+.card:nth-child(5){grid-column:span 3}
+.card .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:18px}
+.card .ic svg{width:21px;height:21px}
+.card p{color:var(--muted);font-size:15px;line-height:1.65;margin-top:9px}
 
-/* ============ split (benefits / about) ============ */
-.split{display:grid;grid-template-columns:1.12fr .88fr;gap:72px;align-items:center}
-.split.rev{grid-template-columns:.9fr 1.1fr}
-.split .sh{margin:0}
-.split .sh p{font-size:18px;color:var(--ink);margin-top:18px}
-.frame{position:relative;border-radius:4px;overflow:hidden;border:1px solid var(--line);box-shadow:0 50px 90px -50px rgba(0,0,0,.95),0 0 0 1px rgba(53,217,156,.06)}
+/* ============ split ============ */
+.split{display:grid;grid-template-columns:1.06fr .94fr;gap:68px;align-items:center}
+.split.rev{grid-template-columns:.92fr 1.08fr}
+.split .head{margin:0}
+.split .head p{font-size:17px;color:var(--ink-2)}
+.frame{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#dfe6e1}
 .frame img{width:100%;height:100%;object-fit:cover}
-.frame.tall{aspect-ratio:3/4}
+.frame.tall{aspect-ratio:4/5}
 .frame.about{aspect-ratio:4/5}
-.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,9,0) 60%,rgba(7,10,9,.35));pointer-events:none}
-.bl{display:grid;grid-template-columns:1fr 1fr;gap:30px 40px;margin-top:36px;padding-top:36px;border-top:1px solid var(--line)}
-.bl h4,.ab h4{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:#fff;margin-bottom:8px}
-.bl h4 svg,.ab h4 svg{color:var(--green);width:22px;height:22px}
-.bl p,.ab p{font-size:15px;color:var(--muted);line-height:1.6}
-.ab{display:grid;gap:26px;margin-top:34px}
-.stats{display:flex;gap:48px;flex-wrap:wrap;margin-top:44px}
-.stats b{display:block;font-size:46px;font-weight:600;line-height:1;color:var(--green);letter-spacing:-.02em}
-.stats span{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+.bl{display:grid;gap:24px;margin-top:36px;padding-top:34px;border-top:1px solid var(--line-2)}
+.bl > div{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.bl .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--accent)}
+.bl .ic svg{width:18px;height:18px}
+.bl h4,.ab h4{font-size:15.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.bl p,.ab p{font-size:14.5px;color:var(--muted);line-height:1.6;margin-top:3px}
+.ab{display:grid;gap:24px;margin-top:34px;padding-top:34px;border-top:1px solid var(--line-2)}
+.ab > div{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.ab .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ab .ic svg{width:18px;height:18px}
+.stats{display:flex;gap:44px;flex-wrap:wrap;margin-top:36px}
+.stats b{display:block;font-size:34px;font-weight:600;line-height:1;color:var(--ink);letter-spacing:-.035em}
+.stats span{display:block;font-size:13.5px;color:var(--muted);margin-top:7px}
 
 /* ============ features ============ */
-.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 40px;text-align:center;max-width:1060px;margin:0 auto}
-.feat .ic{width:56px;height:56px;margin:0 auto 16px;border-radius:14px;display:grid;place-items:center;color:var(--green);background:rgba(53,217,156,.08);border:1px solid rgba(53,217,156,.18)}
-.feat .ic svg{width:28px;height:28px}
-.feat p{color:var(--muted);font-size:15.5px;margin-top:10px;max-width:320px;margin-left:auto;margin-right:auto}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.feat > div{background:var(--surface);padding:32px 30px 34px}
+.feat .ic{color:var(--accent);margin-bottom:16px}
+.feat .ic svg{width:23px;height:23px}
+.feat p{color:var(--muted);font-size:14.5px;line-height:1.65;margin-top:8px}
 
-/* ============ curricula (portfolio) ============ */
-.port{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.pc{position:relative;aspect-ratio:1/1;overflow:hidden;border-radius:4px;border:1px solid var(--line);background:var(--surface)}
-.pc img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.pc:hover img{transform:scale(1.06)}
-.pc .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 26px 24px;background:linear-gradient(180deg,rgba(6,32,24,0),rgba(6,32,24,.78) 45%,rgba(6,32,24,.96));text-align:center}
-.pc .cap b{display:block;font-size:24px;font-weight:600;color:#fff}
-.pc .cap span{display:block;font-size:14px;color:var(--ink-2);margin-top:4px}
-.pc .cap small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-top:12px;font-weight:700}
+/* ============ curricula ============ */
+.port{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .22s,border-color .22s,box-shadow .22s}
+.pc:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 22px 44px -30px rgba(13,21,18,.5)}
+.pc .ph{aspect-ratio:4/3;overflow:hidden;background:#dfe6e1;border-bottom:1px solid var(--line)}
+.pc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pc:hover .ph img{transform:scale(1.04)}
+.pc .cap{padding:22px 24px 24px}
+.pc .cap b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.pc .cap span{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.5}
+.pc .cap small{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--accent)}
+.pc .cap small svg{width:15px;height:15px;transition:transform .2s}
+.pc:hover .cap small svg{transform:translateX(3px)}
 
 /* ============ contact ============ */
-.contact{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;text-align:center;max-width:980px;margin:0 auto}
-.contact .ic{color:var(--green);margin:0 auto 12px}
-.contact .ic svg{width:28px;height:28px}
-.contact h3{font-size:22px}
-.contact p{color:var(--muted);margin-top:8px;font-size:15.5px}
-.contact a:hover{color:var(--green)}
+.contact{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--shadow-sm)}
+.cc .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:16px}
+.cc .ic svg{width:19px;height:19px}
+.cc h3{font-size:16.5px}
+.cc p{color:var(--muted);font-size:14.5px;line-height:1.6;margin-top:6px}
+.cc a{color:var(--ink-2);transition:color .18s}
+.cc a:hover{color:var(--accent)}
 
-/* ============ cta strip ============ */
-.cta{background:linear-gradient(135deg,var(--green-deep),#071d16 60%,#061510);border-top:1px solid rgba(53,217,156,.15);border-bottom:1px solid rgba(53,217,156,.15)}
-.cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:48px 0}
-.cta h3{font-size:clamp(22px,2.4vw,30px);font-weight:500}
-.cta h3 em{font-style:normal;color:var(--green)}
-.cta p{color:var(--ink-2);margin-top:6px}
-.cta .acts{display:flex;gap:14px;flex-wrap:wrap}
+/* ============ cta ============ */
+.cta{padding:0 0 104px}
+.band{position:relative;overflow:hidden;background:#0d1512;border-radius:22px;padding:52px 56px;display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap}
+.band::after{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(53,217,156,.18),rgba(53,217,156,0) 70%);pointer-events:none}
+.band > div{position:relative;z-index:1}
+.band h3{font-size:clamp(22px,2.4vw,29px);font-weight:600;letter-spacing:-.025em;color:#fff;max-width:16em}
+.band h3 em{font-style:normal;color:#57e0ab}
+.band p{color:rgba(255,255,255,.66);margin-top:10px;font-size:15.5px;max-width:34em}
+.band .acts{display:flex;gap:12px;flex-wrap:wrap}
+.band .btn{background:#fff;color:#0d1512}
+.band .btn:hover{background:#eaf3ef;transform:translateY(-1px)}
+.band .btn-o{background:transparent;border-color:rgba(255,255,255,.24);color:#fff}
+.band .btn-o:hover{border-color:#fff;color:#fff}
 
 /* ============ footer ============ */
-footer{background:#050706;padding:72px 0 0}
+footer{background:var(--surface);border-top:1px solid var(--line);padding:64px 0 0}
 .fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:40px}
-.fg .brand{font-size:24px}
-.fg .blurb{color:var(--muted);font-size:15px;max-width:320px;margin-top:18px}
-.fg h5{font-size:17px;font-weight:600;color:#fff;margin-bottom:16px}
+.fg .brand{font-size:20px}
+.fg .blurb{color:var(--muted);font-size:14.5px;max-width:300px;margin-top:16px}
+.fg h5{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
 .fg ul{list-style:none;display:grid;gap:10px}
-.fg a,.fg li{font-size:15px;color:var(--ink-2)}
-.fg a:hover{color:var(--green)}
-.fb{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:56px;padding:22px 0 28px;color:var(--muted);font-size:13px}
+.fg a,.fg li{font-size:14.5px;color:var(--ink-2)}
+.fg a:hover{color:var(--accent)}
+.fb{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:52px;padding:20px 0 28px;color:var(--muted);font-size:12.5px;line-height:1.6}
 .fb .dis{max-width:720px}
 
 /* ============ reveal ============ */
-.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero .photo img,.scroll,.up{animation:none}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.pc .ph img{transition:none}}
 
 /* ============ responsive ============ */
-@media (max-width:1100px){.links{gap:20px}.links a{font-size:16px}}
+@media (max-width:1100px){.links{gap:20px}.hero-grid{gap:44px}}
 @media (max-width:980px){
-  .sec{padding:72px 0}
+  .sec{padding:76px 0}
+  .hero{padding:56px 0 76px}
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero h1{max-width:20em}
+  .hero .lead{max-width:600px}
+  .hero-media{max-width:620px}
+  .mark{left:auto;right:-10px;bottom:-16px}
   .split,.split.rev{grid-template-columns:1fr;gap:40px}
-  .split .frame{max-width:560px;width:100%;justify-self:center}
+  .split .frame{max-width:520px;width:100%;justify-self:center}
   .split.rev .frame{order:-1}
-  .cards{grid-template-columns:1fr 1fr;gap:20px}
+  .cards{grid-template-columns:1fr 1fr}
   .card,.card:nth-child(4),.card:nth-child(5){grid-column:auto}
-  .feat{grid-template-columns:1fr 1fr;gap:40px 28px}
-  .port{grid-template-columns:1fr 1fr;gap:20px}
+  .feat{grid-template-columns:1fr 1fr}
+  .port{grid-template-columns:1fr 1fr}
+  .contact{grid-template-columns:1fr 1fr}
   .fg{grid-template-columns:1fr 1fr}
+  .cta{padding-bottom:76px}
+  .band{padding:40px 36px;border-radius:18px}
 }
 @media (max-width:860px){
   .nav .wrap{grid-template-columns:1fr auto}
   .links,.nav .login{display:none}
   .burger{display:grid}
-  .nav .right{gap:10px}
-  .scroll{display:none}
+  .nav .right{gap:6px}
 }
 @media (max-width:640px){
-  .hero{min-height:0}
-  .hero .wrap{padding-top:calc(var(--nav) + 40px);padding-bottom:72px}
-  .hero .see{min-width:0;width:100%;height:56px}
+  .wrap{width:min(var(--wrap),100% - 36px)}
+  .hero{padding:40px 0 64px}
+  .hero h1{font-size:clamp(30px,8.4vw,40px)}
+  .hero .lead{font-size:17px}
+  .hcta,.hcta .btn{width:100%}
+  .mark{position:static;width:100%;margin-top:12px;box-shadow:none;border-radius:12px}
+  .shot{border-radius:16px}
   .cards,.feat,.port,.contact{grid-template-columns:1fr}
-  .bl{grid-template-columns:1fr}
+  .feat{border-radius:14px}
+  .btn.lg,.btn-o.lg{height:48px}
   .stats{gap:28px}
   .fg{grid-template-columns:1fr}
-  .cta .wrap{padding:40px 0}
-  .cta .acts,.cta .acts a{width:100%}
+  .band{padding:32px 24px}
+  .band .acts,.band .acts a{width:100%}
+  .fb{margin-top:36px}
 }
 </style>
 </head>
@@ -226,7 +269,7 @@ footer{background:#050706;padding:72px 0 0}
   <div class="wrap">
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Pulse</a>
     <nav class="links" aria-label="Sections">
-      <a href="#solutions">solutions</a><a href="#benefits">benefits</a><a href="#features">features</a><a href="#curricula">curricula</a><a href="#about">about us</a><a href="#contact">contact</a>
+      <a href="#solutions">Solutions</a><a href="#benefits">Benefits</a><a href="#features">Features</a><a href="#curricula">Curricula</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
     <div class="right">
       <a class="login" href="auth/">Log in</a>
@@ -240,27 +283,42 @@ footer{background:#050706;padding:72px 0 0}
   <a class="btn" href="auth/?mode=signup">Start free — it's free in beta</a>
 </div>
 
+<main>
 <!-- ===== Hero ===== -->
 <section class="hero" id="top">
-  <div class="photo" aria-hidden="true"><img src="assets/hero.jpg" alt="" width="1376" height="768" fetchpriority="high"></div>
-  <div class="shade" aria-hidden="true"></div>
-  <div class="wrap">
-    <h1 class="up d1">Study smarter for UNEB, Cambridge and IB exams</h1>
-    <p class="up d2">Pulse marks your answers like an examiner, shows you exactly where the next mark is and plans your revision — for the papers you actually sit.</p>
-    <div class="hcta up d3">
-      <a class="see" href="auth/?mode=signup">Start free</a>
-      <a class="more" href="#solutions">See what Pulse does <svg class="i"><use href="#i-arrow"/></svg></a>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="badge"><i aria-hidden="true"></i>Free during beta</span>
+      <h1>Study smarter for UNEB, Cambridge and IB exams</h1>
+      <p class="lead">Pulse marks your answers like an examiner, shows you exactly where the next mark is and plans your revision — for the papers you actually sit.</p>
+      <div class="hcta">
+        <a class="btn lg" href="auth/?mode=signup">Start free</a>
+        <a class="btn-o lg" href="#solutions">See how it works <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="chips">
+        <span class="lbl">Built for</span>
+        <span>UNEB</span><span>Cambridge</span><span>IB Diploma</span>
+      </div>
+    </div>
+    <div class="hero-media">
+      <figure class="shot"><img src="assets/hero.jpg" alt="A study desk under a green lamp with a notebook and past papers" width="1376" height="768" fetchpriority="high"></figure>
+      <div class="mark" aria-hidden="true">
+        <div class="ml"><span>Examiner marking</span><b>UCE · Biology P1</b></div>
+        <div class="score">14 <span>/ 20 marks</span></div>
+        <div class="bar"><i></i></div>
+        <p>Next mark: <b>name the active site's shape.</b></p>
+      </div>
     </div>
   </div>
-  <a class="scroll" href="#solutions" aria-label="Scroll to solutions"><svg class="i"><use href="#i-down"/></svg></a>
 </section>
 
 <!-- ===== Solutions ===== -->
 <section class="sec" id="solutions">
   <div class="wrap">
-    <div class="sh rv">
-      <h2>Our <em>Solutions</em></h2>
-      <p>One study companion that understands three curricula — and treats each one on its own terms.</p>
+    <div class="head rv">
+      <span class="eyebrow">Solutions</span>
+      <h2>One study companion for three curricula</h2>
+      <p>Pulse understands each curriculum on its own terms — the tiers, paper numbers and marking conventions students actually sit.</p>
     </div>
     <div class="cards">
       <article class="card rv"><div class="ic"><svg class="i"><use href="#i-mark"/></svg></div><h3>Examiner-style marking</h3><p>Paste or photograph an answer. Pulse marks it point by point against the real marking scheme and shows the word that earns the next mark.</p></article>
@@ -276,16 +334,16 @@ footer{background:#050706;padding:72px 0 0}
 <section class="sec alt" id="benefits">
   <div class="wrap split">
     <div>
-      <div class="sh left rv">
+      <div class="head rv">
         <span class="eyebrow">Why Pulse</span>
-        <h2>Main <em>Benefits</em></h2>
+        <h2>Main benefits</h2>
         <p>Most study apps teach one generic syllabus with the names swapped. Pulse keeps each curriculum's tiers, paper numbers and marking conventions apart — down to the old and new UNEB curricula — so what you practise is exactly what you'll sit.</p>
       </div>
       <div class="bl">
-        <div class="rv"><h4><svg class="i"><use href="#i-layers"/></svg>Built for your paper</h4><p>UCE Biology Paper 2 or IGCSE 0625 Extended — Pulse knows the difference and marks accordingly.</p></div>
-        <div class="rv" style="--d:.08s"><h4><svg class="i"><use href="#i-eye"/></svg>An examiner's eye</h4><p>Mark-by-mark feedback against the real scheme, with the exact phrasing that earns each mark.</p></div>
-        <div class="rv" style="--d:.16s"><h4><svg class="i"><use href="#i-phone"/></svg>Works on any phone</h4><p>A fast page, small images and low data use — built for basic phones and patchy networks.</p></div>
-        <div class="rv" style="--d:.24s"><h4><svg class="i"><use href="#i-sync"/></svg>Synced everywhere</h4><p>Your chats and plans are saved to your account and sync across phone, tablet and laptop.</p></div>
+        <div class="rv"><span class="ic"><svg class="i"><use href="#i-layers"/></svg></span><div><h4>Built for your paper</h4><p>UCE Biology Paper 2 or IGCSE 0625 Extended — Pulse knows the difference and marks accordingly.</p></div></div>
+        <div class="rv" style="--d:.06s"><span class="ic"><svg class="i"><use href="#i-eye"/></svg></span><div><h4>An examiner's eye</h4><p>Mark-by-mark feedback against the real scheme, with the exact phrasing that earns each mark.</p></div></div>
+        <div class="rv" style="--d:.12s"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><div><h4>Works on any phone</h4><p>A fast page, small images and low data use — built for basic phones and patchy networks.</p></div></div>
+        <div class="rv" style="--d:.18s"><span class="ic"><svg class="i"><use href="#i-sync"/></svg></span><div><h4>Synced everywhere</h4><p>Your chats and plans are saved to your account and sync across phone, tablet and laptop.</p></div></div>
       </div>
     </div>
     <figure class="frame tall rv"><img src="assets/benefits.jpg" alt="An open exercise book, pen and calculator on a dark desk" loading="lazy" width="836" height="1120"></figure>
@@ -295,31 +353,42 @@ footer{background:#050706;padding:72px 0 0}
 <!-- ===== Features ===== -->
 <section class="sec" id="features">
   <div class="wrap">
-    <div class="sh rv">
+    <div class="head rv">
       <span class="eyebrow">Inside the app</span>
-      <h2>Major <em>Features</em></h2>
+      <h2>Major features</h2>
     </div>
-    <div class="feat">
-      <div class="rv"><div class="ic"><svg class="i"><use href="#i-mark"/></svg></div><h3>Mark my answer</h3><p>Paste or photograph a handwritten answer and get it marked point by point.</p></div>
-      <div class="rv" style="--d:.08s"><div class="ic"><svg class="i"><use href="#i-book"/></svg></div><h3>Model answers</h3><p>See a full-mark answer written the way the examiner expects, then compare it with yours.</p></div>
-      <div class="rv" style="--d:.16s"><div class="ic"><svg class="i"><use href="#i-bulb"/></svg></div><h3>Explain it simpler</h3><p>Ask for the same idea in plainer words — or at S3 level — until it clicks.</p></div>
-      <div class="rv"><div class="ic"><svg class="i"><use href="#i-papers"/></svg></div><h3>Papers by name</h3><p>"UCE Biology Paper 2, 2023" is enough — Pulse opens the right paper and works through it with you.</p></div>
-      <div class="rv" style="--d:.08s"><div class="ic"><svg class="i"><use href="#i-plan"/></svg></div><h3>Revision plans</h3><p>Plans that respect your week: school hours, weekends and the date of your first paper.</p></div>
-      <div class="rv" style="--d:.16s"><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><h3>Progress you can see</h3><p>Topic-by-topic mastery, updated after every session, for you and anyone you choose to share it with.</p></div>
+    <div class="feat rv">
+      <div><div class="ic"><svg class="i"><use href="#i-mark"/></svg></div><h3>Mark my answer</h3><p>Paste or photograph a handwritten answer and get it marked point by point.</p></div>
+      <div><div class="ic"><svg class="i"><use href="#i-book"/></svg></div><h3>Model answers</h3><p>See a full-mark answer written the way the examiner expects, then compare it with yours.</p></div>
+      <div><div class="ic"><svg class="i"><use href="#i-bulb"/></svg></div><h3>Explain it simpler</h3><p>Ask for the same idea in plainer words — or at S3 level — until it clicks.</p></div>
+      <div><div class="ic"><svg class="i"><use href="#i-papers"/></svg></div><h3>Papers by name</h3><p>"UCE Biology Paper 2, 2023" is enough — Pulse opens the right paper and works through it with you.</p></div>
+      <div><div class="ic"><svg class="i"><use href="#i-plan"/></svg></div><h3>Revision plans</h3><p>Plans that respect your week: school hours, weekends and the date of your first paper.</p></div>
+      <div><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><h3>Progress you can see</h3><p>Topic-by-topic mastery, updated after every session, for you and anyone you choose to share it with.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ===== Curricula (portfolio) ===== -->
+<!-- ===== Curricula ===== -->
 <section class="sec alt" id="curricula">
   <div class="wrap">
-    <div class="sh left rv">
-      <h2>Our <em>Curricula</em></h2>
+    <div class="head rv">
+      <span class="eyebrow">Curricula</span>
+      <h2>Pick the syllabus you sit</h2>
+      <p>Every curriculum is mapped paper by paper, so revision starts in the right place.</p>
     </div>
     <div class="port">
-      <a class="pc rv" href="auth/?mode=signup"><img src="assets/cur-uneb.jpg" alt="A blue exercise book and pen on a wooden desk" loading="lazy" width="900" height="900"><div class="cap"><b>UNEB</b><span>PLE, UCE &amp; UACE · old and new curricula</span><small>Start with UNEB</small></div></a>
-      <a class="pc rv" style="--d:.1s" href="auth/?mode=signup"><img src="assets/cur-cambridge.jpg" alt="A school physics lab bench under a green lamp" loading="lazy" width="900" height="900"><div class="cap"><b>Cambridge</b><span>Checkpoint, IGCSE, AS &amp; A Level</span><small>Start with Cambridge</small></div></a>
-      <a class="pc rv" style="--d:.2s" href="auth/?mode=signup"><img src="assets/cur-ib.jpg" alt="A graph-paper notebook, calculator and fountain pen" loading="lazy" width="900" height="900"><div class="cap"><b>IB</b><span>MYP and Diploma Programme · HL &amp; SL</span><small>Start with IB</small></div></a>
+      <a class="pc rv" href="auth/?mode=signup">
+        <span class="ph"><img src="assets/cur-uneb.jpg" alt="A blue exercise book and pen on a wooden desk" loading="lazy" width="900" height="900"></span>
+        <span class="cap"><b>UNEB</b><span>PLE, UCE &amp; UACE · old and new curricula</span><small>Start with UNEB <svg class="i"><use href="#i-arrow"/></svg></small></span>
+      </a>
+      <a class="pc rv" style="--d:.08s" href="auth/?mode=signup">
+        <span class="ph"><img src="assets/cur-cambridge.jpg" alt="A school physics lab bench under a green lamp" loading="lazy" width="900" height="900"></span>
+        <span class="cap"><b>Cambridge</b><span>Checkpoint, IGCSE, AS &amp; A Level</span><small>Start with Cambridge <svg class="i"><use href="#i-arrow"/></svg></small></span>
+      </a>
+      <a class="pc rv" style="--d:.16s" href="auth/?mode=signup">
+        <span class="ph"><img src="assets/cur-ib.jpg" alt="A graph-paper notebook, calculator and fountain pen" loading="lazy" width="900" height="900"></span>
+        <span class="cap"><b>IB</b><span>MYP and Diploma Programme · HL &amp; SL</span><small>Start with IB <svg class="i"><use href="#i-arrow"/></svg></small></span>
+      </a>
     </div>
   </div>
 </section>
@@ -329,14 +398,14 @@ footer{background:#050706;padding:72px 0 0}
   <div class="wrap split rev">
     <figure class="frame about rv"><img src="assets/about.jpg" alt="An empty classroom with wooden desks and a green chalkboard" loading="lazy" width="880" height="1092"></figure>
     <div>
-      <div class="sh left rv">
-        <span class="eyebrow">Learn more</span>
-        <h2>About <em>Us</em></h2>
+      <div class="head rv">
+        <span class="eyebrow">About us</span>
+        <h2>Built in Kampala, for the papers you sit</h2>
         <p>Pulse started in Kampala with a simple frustration: revision apps that had never seen a UCE Paper 2. We're building the study companion we wished we'd had — one that reads the marking scheme, speaks each syllabus's language and fits in a student's pocket.</p>
       </div>
       <div class="ab">
-        <div class="rv"><h4><svg class="i"><use href="#i-flag"/></svg>Our Mission</h4><p>Give every student an examiner's-eye view of their own work — whatever school they attend and whichever curriculum they follow.</p></div>
-        <div class="rv" style="--d:.08s"><h4><svg class="i"><use href="#i-target"/></svg>Our Goals</h4><p>Cover every paper across the three curricula, keep Pulse free while it's in beta, and stay fast on the phones students actually own.</p></div>
+        <div class="rv"><span class="ic"><svg class="i"><use href="#i-flag"/></svg></span><div><h4>Our mission</h4><p>Give every student an examiner's-eye view of their own work — whatever school they attend and whichever curriculum they follow.</p></div></div>
+        <div class="rv" style="--d:.06s"><span class="ic"><svg class="i"><use href="#i-target"/></svg></span><div><h4>Our goals</h4><p>Cover every paper across the three curricula, keep Pulse free while it's in beta, and stay fast on the phones students actually own.</p></div></div>
       </div>
       <div class="stats rv">
         <div><b>3</b><span>Curricula</span></div>
@@ -350,15 +419,15 @@ footer{background:#050706;padding:72px 0 0}
 <!-- ===== Contact ===== -->
 <section class="sec alt" id="contact">
   <div class="wrap">
-    <div class="sh rv">
-      <span class="eyebrow">If any questions</span>
-      <h2>Contact <em>us</em></h2>
+    <div class="head rv">
+      <span class="eyebrow">Contact</span>
+      <h2>Questions, papers, classrooms</h2>
       <p>A curriculum we should add, a paper you can't find, or Pulse for your whole class? We read every email.</p>
     </div>
     <div class="contact">
-      <div class="rv"><div class="ic"><svg class="i"><use href="#i-mail"/></svg></div><h3>Email</h3><p><a href="mailto:hello@pulse.app">hello@pulse.app</a></p></div>
-      <div class="rv" style="--d:.08s"><div class="ic"><svg class="i"><use href="#i-pin"/></svg></div><h3>Where we are</h3><p>Kampala, Uganda<br>Built with S4, IGCSE and DP1 students</p></div>
-      <div class="rv" style="--d:.16s"><div class="ic"><svg class="i"><use href="#i-clock"/></svg></div><h3>Support hours</h3><p>Monday – Saturday<br>8:00 – 20:00 EAT</p></div>
+      <div class="cc rv"><span class="ic"><svg class="i"><use href="#i-mail"/></svg></span><h3>Email</h3><p><a href="mailto:hello@pulse.app">hello@pulse.app</a></p></div>
+      <div class="cc rv" style="--d:.06s"><span class="ic"><svg class="i"><use href="#i-pin"/></svg></span><h3>Where we are</h3><p>Kampala, Uganda<br>Built with S4, IGCSE and DP1 students</p></div>
+      <div class="cc rv" style="--d:.12s"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span><h3>Support hours</h3><p>Monday – Saturday<br>8:00 – 20:00 EAT</p></div>
     </div>
   </div>
 </section>
@@ -366,16 +435,19 @@ footer{background:#050706;padding:72px 0 0}
 <!-- ===== CTA ===== -->
 <section class="cta">
   <div class="wrap">
-    <div>
-      <h3>Ready when you are. <em>Create your free account.</em></h3>
-      <p>Tell Pulse your class and curriculum, and ask your first question — it takes less than a minute.</p>
-    </div>
-    <div class="acts">
-      <a class="btn" href="auth/?mode=signup">Create your account <svg class="i" style="width:18px;height:18px"><use href="#i-arrow"/></svg></a>
-      <a class="btn-o" href="auth/">Log in</a>
+    <div class="band rv">
+      <div>
+        <h3>Ready when you are. <em>Create your free account.</em></h3>
+        <p>Tell Pulse your class and curriculum, and ask your first question — it takes less than a minute.</p>
+      </div>
+      <div class="acts">
+        <a class="btn" href="auth/?mode=signup">Create your account <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn-o" href="auth/">Log in</a>
+      </div>
     </div>
   </div>
 </section>
+</main>
 
 <!-- ===== Footer ===== -->
 <footer>
@@ -399,7 +471,7 @@ footer{background:#050706;padding:72px 0 0}
 <script>
 (() => {
   const nav = document.getElementById('nav'), menu = document.getElementById('menu'), burger = document.getElementById('burger');
-  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 24);
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
   onScroll(); addEventListener('scroll', onScroll, { passive: true });
   const setMenu = open => { menu.classList.toggle('open', open); nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); document.getElementById('burgerIc').querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu'); };
   burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
